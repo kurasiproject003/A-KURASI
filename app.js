@@ -1602,6 +1602,7 @@ function executeSearchAndScroll() {
   renderCards();
   if (searchQuery.trim()) {
     searchInput.blur();
+    setSearchBarRevealed(false);
     if (typeof window.switchPortalSingleView === "function") {
       window.switchPortalSingleView("topik");
     } else {
@@ -1638,6 +1639,7 @@ clearBtn.addEventListener("click", () => {
   searchInput.value = "";
   clearBtn.style.display = "none";
   renderCards();
+  setSearchBarRevealed(false);
 });
 
 document.getElementById("resetFilterBtn").addEventListener("click", () => {
@@ -1808,13 +1810,18 @@ document.querySelectorAll(".search-dd-item").forEach(itemBtn => {
     if (!chosenCourse) return;
     document.querySelectorAll(".search-dd-item").forEach(b => b.classList.toggle("active", b === itemBtn));
     closeSearchDropdown();
+    setSearchBarRevealed(false);
     selectCourse(chosenCourse, true);
   });
 });
 
 document.addEventListener("click", e => {
+  const clickedSearchToggle = e.target.closest("#topQuickSearchBtn");
   if (searchBoxEl && !searchBoxEl.contains(e.target)) {
     closeSearchDropdown();
+  }
+  if (isSearchBarRevealed && searchWrapSection && !searchWrapSection.contains(e.target) && !clickedSearchToggle) {
+    setSearchBarRevealed(false);
   }
 });
 
@@ -2071,6 +2078,11 @@ const searchWrapSection = document.querySelector(".search-wrap");
 
 function setSearchBarRevealed(revealed, shouldFocus = false) {
   isSearchBarRevealed = Boolean(revealed);
+  const topSearchBtn = document.getElementById("topQuickSearchBtn");
+  if (topSearchBtn) {
+    topSearchBtn.classList.toggle("active", isSearchBarRevealed);
+    topSearchBtn.setAttribute("aria-expanded", String(isSearchBarRevealed));
+  }
   if (!searchWrapSection) return;
 
   searchWrapSection.classList.toggle("is-revealed", isSearchBarRevealed);
@@ -2085,6 +2097,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     }, 80);
   } else if (!isSearchBarRevealed) {
     closeSearchDropdown();
+    searchInput?.blur();
   }
 }
 
@@ -2214,6 +2227,9 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
 
     const sectionTanyaAi = document.getElementById("tanyaAiViewSection") || tanyaAiEl;
     setGroupVisible([authBarEl], isBeranda);
+    if (!isBeranda && !isTopik && isSearchBarRevealed) {
+      setSearchBarRevealed(false);
+    }
     setGroupVisible([searchWrapEl], isSearchBarRevealed && (isBeranda || isTopik));
     setGroupVisible([carouselEl], isBeranda);
     setGroupVisible([jadwalEl], isJadwal);
@@ -2346,6 +2362,12 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
 
   document.getElementById("topQuickSearchBtn")?.addEventListener("click", () => {
     const nextState = !isSearchBarRevealed;
+    if (nextState && currentSingleView !== "beranda" && currentSingleView !== "topik") {
+      setSearchBarRevealed(true, false);
+      switchSingleView("topik");
+      setSearchBarRevealed(true, true);
+      return;
+    }
     setSearchBarRevealed(nextState, nextState);
   });
 

@@ -2147,3 +2147,9 @@ html.mobile-phone-mode .cards-grid {
 .search-wrap.is-revealed {
   display: block;
 }
+
+#topQuickSearchBtn.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
