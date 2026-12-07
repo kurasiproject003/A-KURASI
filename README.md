@@ -1,13 +1,20 @@
-# Portal Kurasi Video Pembelajaran - Kelompok 4
+# A-KURASI — Portal Pembelajaran Terkurasi (Teknik Elektro UNPAM)
 
-Paket kode sumber modular untuk aplikasi web **Kurasi Video Pembelajaran** dengan tema terang/gelap yang bersih dan aksen biru (mempertahankan gaya tampilan sebelumnya).
+Aplikasi web **Portal Kurasi Video Pembelajaran** (Kelompok 4 — Teknik Elektro UNPAM) untuk 9 mata kuliah semester, dilengkapi pemutar video mengunci (*persistent player*), ringkasan konsep, glosarium istilah, jadwal & tugas kuliah, grup kelas *realtime*, dan asisten pencarian topik.
 
-## Struktur File
-- `index.html` — Kerangka utama multi-halaman (Beranda, Topik, Tambah Video, Jadwal Kuliah, Riwayat Tontonan) serta *floating/docked mini player*.
-- `style.css` — Pengaturan tampilan responsif, variabel tema terang (`light`) & gelap (`dark`), bilah navigasi bawah, dan tata letak kartu video.
-- `app.js` — Logika interaktif, ekstraksi ID YouTube, penyimpanan riwayat lokal (`localStorage`), serta kesiapan integrasi **Firebase Auth & Cloud Firestore**.
+## Struktur File Utama
+- `index.html` — Kerangka utama aplikasi (Beranda, Topik 9 Matkul, Jadwal & Tugas, Grup Kelas, Tanya AI, Riwayat Tontonan).
+- `style.css` — Tata letak responsif, tema gelap & terang, navigasi drawer/taskbar, dan komponen chat broadcast grup.
+- `app.js` — Logika interaktif, integrasi **Firebase Auth (Google Login)**, **Cloud Firestore**, pemutar video YouTube, dan manajemen tugas.
+- `firestore.rules` — Aturan keamanan Cloud Firestore untuk koleksi `curated_videos`, `user_study_data`, `study_groups`, `tasks`, dan `broadcasts`.
+- *(Pendukung di repositori)* `group-tugas.css`, `watch-tracker.js`, dan aset media (`.webp`, `videoupdate.mp4`).
 
-## Cara Menggunakan
-1. Ekstrak file ZIP ini ke folder proyek Anda.
-2. Buka `app.js` dan masukkan konfigurasi proyek Firebase Anda pada objek `firebaseConfig` jika ingin mengaktifkan sinkronisasi database cloud dan login Google (tanpa diisi pun aplikasi tetap berjalan normal dalam mode lokal).
-3. Jalankan melalui Live Server di VS Code atau unggah langsung ke **GitHub Pages** / **Firebase Hosting**.
+## Cara Menghubungkan ke Proyek Firebase Baru (`A-KURASIX26`)
+1. Buka **Firebase Console** -> pilih proyek **`A-KURASIX26`** (`a-kurasix26-fbdee`).
+2. Masuk ke **Project Settings** -> tab **General** -> bagian **Your apps** (pilih/buat aplikasi **Web**), lalu salin objek `firebaseConfig`.
+3. Buka file `app.js` dan tempel nilai `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, dan `appId` ke dalam `FIREBASE_CONFIG`.
+4. Di Firebase Console:
+   - Aktifkan **Authentication** -> **Sign-in method** -> **Google** (*Enable*).
+   - Tambahkan domain GitHub Pages Anda (`kurasiproject003.github.io`) pada **Authentication** -> **Settings** -> **Authorized domains**.
+   - Buka **Firestore Database** -> tab **Rules**, salin seluruh isi file `firestore.rules`, lalu klik **Publish**.
+5. Unggah (`index.html`, `style.css`, `app.js`, `firestore.rules`, `README.md`) ke repositori GitHub `A-KURASI`.

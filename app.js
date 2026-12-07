@@ -24,13 +24,15 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+// GANTI nilai di bawah ini dengan konfigurasi Web App dari Firebase Console proyek baru Anda (A-KURASIX26)
+// Cara ambil: Firebase Console -> Project Settings -> General -> Your apps (Web) -> SDK setup and configuration
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAES3d8CcmKH9XhOnouHAHKeLYL6z1IDXM",
-  authDomain: "portal-kurasi-kel4.firebaseapp.com",
-  projectId: "portal-kurasi-kel4",
-  storageBucket: "portal-kurasi-kel4.firebasestorage.app",
-  messagingSenderId: "619987412204",
-  appId: "1:619987412204:web:1cfcfbec9ba292f80831c9"
+  apiKey: "GANTI_DENGAN_API_KEY_A_KURASIX26",
+  authDomain: "a-kurasix26-fbdee.firebaseapp.com",
+  projectId: "a-kurasix26-fbdee",
+  storageBucket: "a-kurasix26-fbdee.firebasestorage.app",
+  messagingSenderId: "GANTI_DENGAN_SENDER_ID",
+  appId: "GANTI_DENGAN_APP_ID"
 };
 
 // Video profil portal Kelompok 4
@@ -2521,34 +2523,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
         memberNote.style.display = "none";
       } else {
         memberNote.style.display = "block";
-        memberNote.textContent = "Mode Anggota: Pilih status balasan cepat pada setiap broadcast dari Admin kelas.";
-      }
-    }
-  }
-
-  const BROADCAST_REPLY_TEMPLATES = [
-    "Tugas segera dibuat",
-    "Belum sempat",
-    "Tugas selesai"
-  ];
-
-  async function markGroupBroadcastsAsRead(grp) {
-    if (!currentUser || !grp || !db || grp.adminUid === currentUser.uid) return;
-    if (!isGroupWaDrawerOpen) return;
-    const readerName = currentUser.displayName || currentUser.email || "Anggota";
-    for (const msg of activeGroupBroadcasts) {
-      const readBy = msg.readBy || {};
-      if (!readBy[currentUser.uid]) {
-        try {
-          await updateDoc(doc(db, "study_groups", grp.id, "broadcasts", msg.id), {
-            [`readBy.${currentUser.uid}`]: {
-              name: readerName,
-              readAt: Date.now()
-            }
-          });
-        } catch (err) {
-          console.warn("Gagal mencatat status dibaca:", err);
-        }
+        memberNote.textContent = "Mode Anggota: Pesan broadcast dari Admin kelas tampil realtime di sini.";
       }
     }
   }
@@ -2566,59 +2541,10 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
       return;
     }
     const isAdmin = grp.adminUid === currentUser.uid;
-    if (!isAdmin && isGroupWaDrawerOpen) {
-      markGroupBroadcastsAsRead(grp);
-    }
-
-    const totalNonAdminMembers = Math.max((Array.isArray(grp.members) ? grp.members.length : 1) - 1, 0);
-
     listEl.innerHTML = activeGroupBroadcasts.map(msg => {
       const timeLabel = msg.createdAt?.toDate
         ? msg.createdAt.toDate().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
         : "Baru saja";
-      const readBy = msg.readBy || {};
-      const replies = msg.replies || {};
-      const myReplyStatus = replies[currentUser.uid]?.status || "";
-
-      const templateBarHtml = !isAdmin
-        ? `<div class="group-wa-template-reply-bar" role="group" aria-label="Balasan cepat anggota">
-            ${BROADCAST_REPLY_TEMPLATES.map(tpl => `
-              <button
-                type="button"
-                class="bc-tpl-btn ${myReplyStatus === tpl ? "is-active" : ""}"
-                data-bc-reply-msg="${escapeQaHtml(msg.id)}"
-                data-bc-reply-status="${escapeQaHtml(tpl)}"
-              >${escapeQaHtml(tpl)}</button>
-            `).join("")}
-          </div>`
-        : "";
-
-      let adminMonitorHtml = "";
-      if (isAdmin) {
-        const readersList = Object.values(readBy);
-        const repliesList = Object.values(replies);
-        adminMonitorHtml = `
-          <div class="bc-admin-monitor">
-            <div class="bc-monitor-row">
-              <strong>✓✓ Dibaca (${readersList.length}/${totalNonAdminMembers}):</strong>
-              <div class="bc-monitor-badges">
-                ${readersList.length > 0
-                  ? readersList.map(r => `<span class="bc-badge-read">${escapeQaHtml(r.name || "Anggota")}</span>`).join("")
-                  : `<span class="bc-monitor-empty">Belum ada yang membaca</span>`}
-              </div>
-            </div>
-            <div class="bc-monitor-row">
-              <strong>Respon Template (${repliesList.length}):</strong>
-              <div class="bc-monitor-badges">
-                ${repliesList.length > 0
-                  ? repliesList.map(rep => `<span class="bc-badge-reply">${escapeQaHtml(rep.name || "Anggota")}: <b>${escapeQaHtml(rep.status || "-")}</b></span>`).join("")
-                  : `<span class="bc-monitor-empty">Belum ada respon</span>`}
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
       return `
         <div class="group-wa-bubble">
           <div class="group-wa-bubble-head">
@@ -2627,8 +2553,6 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
           </div>
           <div class="group-wa-bubble-text">${escapeQaHtml(msg.text || "").replace(/\n/g, "<br>")}</div>
           ${msg.deadline ? `<div class="group-wa-deadline">Tenggat: ${escapeQaHtml(msg.deadline)}</div>` : ""}
-          ${templateBarHtml}
-          ${adminMonitorHtml}
           <div class="group-wa-bubble-actions">
             <button type="button" class="ct-btn" data-save-broadcast-personal="${escapeQaHtml(msg.id)}">+ Simpan ke Tugas Saya</button>
             ${isAdmin ? `<button type="button" class="ct-btn del" data-del-broadcast="${escapeQaHtml(msg.id)}">Hapus</button>` : ""}
@@ -2753,8 +2677,6 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
         deadline: primaryDeadline,
         senderUid: currentUser.uid,
         senderName: currentUser.displayName || "Admin Kelas",
-        readBy: {},
-        replies: {},
         createdAt: serverTimestamp()
       });
 
@@ -3112,8 +3034,6 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
         deadline,
         senderUid: currentUser.uid,
         senderName: currentUser.displayName || "Admin Kelas",
-        readBy: {},
-        replies: {},
         createdAt: serverTimestamp()
       });
       if (groupWaMsgInput) groupWaMsgInput.value = "";
@@ -3130,36 +3050,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
   document.getElementById("groupWaMessagesList")?.addEventListener("click", async e => {
     e.stopPropagation();
     const grp = getActiveGroup();
-    if (!grp || !currentUser) return;
-
-    const replyBtn = e.target.closest("[data-bc-reply-msg]");
-    if (replyBtn && db) {
-      const msgId = replyBtn.dataset.bcReplyMsg;
-      const statusText = replyBtn.dataset.bcReplyStatus;
-      if (!BROADCAST_REPLY_TEMPLATES.includes(statusText)) return;
-      replyBtn.disabled = true;
-      const memberName = currentUser.displayName || currentUser.email || "Anggota";
-      try {
-        await updateDoc(doc(db, "study_groups", grp.id, "broadcasts", msgId), {
-          [`replies.${currentUser.uid}`]: {
-            name: memberName,
-            status: statusText,
-            updatedAt: Date.now()
-          },
-          [`readBy.${currentUser.uid}`]: {
-            name: memberName,
-            readAt: Date.now()
-          }
-        });
-        showToast(`Respon terkirim: "${statusText}"`);
-      } catch (err) {
-        console.error("Gagal kirim balasan template:", err);
-        showToast(`Gagal mengirim respon (${err?.code || "cek Firestore Rules"})`);
-      } finally {
-        replyBtn.disabled = false;
-      }
-      return;
-    }
+    if (!grp) return;
 
     const saveBtn = e.target.closest("[data-save-broadcast-personal]");
     if (saveBtn) {
