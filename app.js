@@ -595,20 +595,27 @@ function renderWeeklyScheduleEditor() {
     const items = Array.isArray(ttcSchedule[hari]) ? ttcSchedule[hari] : [];
     return `
       <div class="ttc-editor-day">
-        <div class="ttc-editor-day-title">${hari}</div>
-        ${items.length === 0
-          ? `<div style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px;">Belum ada matkul</div>`
-          : items.map((it, idx) => `
-            <div class="ttc-editor-item">
-              <span>${it.course}${it.jam ? ` <small>(${it.jam})</small>` : ""}</span>
-              <button type="button" class="ttc-editor-del" onclick="removeTtcDayCourse('${hari}', ${idx})" title="Hapus">&#10005;</button>
-            </div>
-          `).join("")}
-        <select id="ttc-sel-${hari}" style="margin-top:4px;">
-          ${TTC_MATKUL_LIST.map(m => `<option value="${m}">${m}</option>`).join("")}
-        </select>
-        <input type="text" id="ttc-jam-${hari}" placeholder="Jam (opsional, mis. 08.00-09.40)" style="margin-top:5px;" />
-        <button type="button" class="ttc-btn ttc-btn-ghost" style="width:100%; margin-top:6px;" onclick="addTtcDayCourse('${hari}')">+ Tambah ke ${hari}</button>
+        <div class="ttc-editor-day-title">
+          <span>${hari}</span>
+          <span class="ttc-editor-count">${items.length} matkul</span>
+        </div>
+        <div class="ttc-editor-list">
+          ${items.length === 0
+            ? `<div class="ttc-editor-empty">Belum ada mata kuliah</div>`
+            : items.map((it, idx) => `
+              <div class="ttc-editor-item">
+                <span class="ttc-editor-item-text"><strong>${escapeQaHtml(it.course)}</strong>${it.jam ? ` <small>(${escapeQaHtml(it.jam)})</small>` : ""}</span>
+                <button type="button" class="ttc-editor-del" onclick="removeTtcDayCourse('${hari}', ${idx})" title="Hapus">&#10005;</button>
+              </div>
+            `).join("")}
+        </div>
+        <div class="ttc-editor-form">
+          <select id="ttc-sel-${hari}" class="ttc-editor-select" aria-label="Pilih mata kuliah ${hari}">
+            ${TTC_MATKUL_LIST.map(m => `<option value="${escapeQaHtml(m)}">${escapeQaHtml(m)}</option>`).join("")}
+          </select>
+          <input type="text" id="ttc-jam-${hari}" class="ttc-editor-input" placeholder="Jam (opsional, mis. 18.30-20.10)" />
+          <button type="button" class="ttc-editor-add-btn" onclick="addTtcDayCourse('${hari}')">+ Tambah ke ${hari}</button>
+        </div>
       </div>
     `;
   }).join("");
@@ -642,6 +649,10 @@ function renderTomorrowSection() {
   if (inlineEditBtn) inlineEditBtn.textContent = ttcLocked ? "Edit" : "Batal";
   if (inlineSaveBtn) inlineSaveBtn.style.display = ttcLocked ? "none" : "inline-block";
   if (editorEl) editorEl.style.display = ttcLocked ? "none" : "grid";
+  const activeSubMode = !ttcLocked ? "edit" : (showAllSchedules ? "all" : (showOtherDays ? "other" : "today"));
+  document.querySelectorAll("#jadwalSubTabs .ymusic-subtab").forEach(b => {
+    b.classList.toggle("active", b.dataset.jadwalSub === activeSubMode);
+  });
 
   const todayCourses = Array.isArray(ttcSchedule[todayHari]) ? ttcSchedule[todayHari] : [];
   if (subEl) {
@@ -2234,7 +2245,7 @@ renderCards();
         showAllSchedules = false;
         ttcLocked = false;
       }
-      renderTtcSchedule();
+      renderTomorrowSection();
     });
   });
 
