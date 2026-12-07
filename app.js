@@ -2180,12 +2180,16 @@ renderCards();
     const isTanyaAi = viewKey === "tanya-ai";
     const isRiwayat = viewKey === "riwayat";
 
+    const sectionTanyaAi = document.getElementById("tanyaAiViewSection") || tanyaAiEl;
     setGroupVisible([authBarEl], isBeranda);
     setGroupVisible([searchWrapEl], isBeranda || isTopik);
     setGroupVisible([carouselEl], isBeranda);
     setGroupVisible([jadwalEl], isJadwal);
     setGroupVisible([grupEl], isGrup);
-    setGroupVisible([tanyaAiEl], isTanyaAi);
+    setGroupVisible([sectionTanyaAi], isTanyaAi);
+    if (sectionTanyaAi) {
+      sectionTanyaAi.style.display = isTanyaAi ? "block" : "none";
+    }
     setGroupVisible([riwayatEl], isRiwayat);
     setGroupVisible([courseCatBarEl, topikHeadEl, focusToolbarEl, cardsEl, emptyEl], isTopik);
 
@@ -2284,18 +2288,18 @@ renderCards();
     });
   });
 
-  document.querySelectorAll("#bottomTaskbar .taskbar-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.nav;
-      if (!target) return;
-      if (target === "beranda" && typeof carouselTrack !== "undefined" && carouselTrack) {
-        carouselTrack.scrollTo({ left: 0, behavior: "smooth" });
-      }
-      if (target === "topik" && typeof focusedTopicId !== "undefined") {
-        focusedTopicId = null;
-      }
-      switchSingleView(target);
-    });
+  document.getElementById("bottomTaskbar")?.addEventListener("click", e => {
+    const btn = e.target.closest(".taskbar-btn");
+    if (!btn) return;
+    const target = btn.dataset.nav;
+    if (!target) return;
+    if (target === "beranda" && typeof carouselTrack !== "undefined" && carouselTrack) {
+      carouselTrack.scrollTo({ left: 0, behavior: "smooth" });
+    }
+    if (target === "topik" && typeof focusedTopicId !== "undefined") {
+      focusedTopicId = null;
+    }
+    switchSingleView(target);
   });
 
   document.getElementById("openDrawerBtn")?.addEventListener("click", openDrawer);
