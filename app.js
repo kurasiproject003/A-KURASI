@@ -622,7 +622,15 @@ function renderWeeklyScheduleEditor() {
           <select id="ttc-sel-${hari}" class="ttc-editor-select" aria-label="Pilih mata kuliah ${hari}">
             ${TTC_MATKUL_LIST.map(m => `<option value="${escapeQaHtml(m)}">${escapeQaHtml(m)}</option>`).join("")}
           </select>
-          <input type="text" id="ttc-jam-${hari}" class="ttc-editor-input" placeholder="Jam (opsional, mis. 18.30-20.10)" />
+          <div class="task-cat-chips" style="margin-bottom:2px;">
+            <button type="button" class="task-cat-chip" onclick="appendJamTemplate('${hari}', '&bull;E-LEARNING ')">&bull;E-LEARNING</button>
+            <button type="button" class="task-cat-chip" onclick="appendJamTemplate('${hari}', '&bull;CATATAN ')">&bull;CATATAN</button>
+            <button type="button" class="task-cat-chip" onclick="appendJamTemplate('${hari}', '&bull;SOAL ')">&bull;SOAL</button>
+            <button type="button" class="task-cat-chip" onclick="appendJamTemplate('${hari}', '&bull;PROJECT ')">&bull;PROJECT</button>
+            <button type="button" class="task-cat-chip" onclick="appendJamTemplate('${hari}', '&bull;PRESENTASI ')">&bull;PRESENTASI</button>
+            <button type="button" class="task-cat-chip" onclick="appendJamTemplate('${hari}', '&bull;PRAKTIKUM ')">&bull;PRAKTIKUM</button>
+          </div>
+          <input type="text" id="ttc-jam-${hari}" class="ttc-editor-input" placeholder="Jam / keterangan (mis. 18.30 •PRAKTIKUM)" />
           <button type="button" class="ttc-editor-add-btn" onclick="addTtcDayCourse('${hari}')">+ Tambah ke ${hari}</button>
         </div>
       </div>
@@ -650,6 +658,11 @@ function renderTomorrowSection() {
   if (badgeEl) {
     badgeEl.textContent = ttcLocked ? "Terkunci" : "Mode Edit";
     badgeEl.classList.toggle("editing", !ttcLocked);
+  }
+  const sharePortalGroupBtn = document.getElementById("ttcShareToPortalGroupBtn");
+  if (sharePortalGroupBtn) {
+    const canShareAdmin = typeof window.isUserPortalGroupAdmin === "function" && window.isUserPortalGroupAdmin();
+    sharePortalGroupBtn.style.display = canShareAdmin ? "inline-flex" : "none";
   }
   if (editBtn) editBtn.textContent = ttcLocked ? "Edit Jadwal" : "Batal Edit";
   if (saveBtn) saveBtn.style.display = ttcLocked ? "none" : "inline-block";
@@ -769,6 +782,19 @@ window.removeTtcDayCourse = function(hari, idx) {
   renderWeeklyScheduleEditor();
 };
 
+window.appendJamTemplate = function(hari, tpl) {
+  const jamEl = document.getElementById(`ttc-jam-${hari}`);
+  if (!jamEl) return;
+  const trimmed = tpl.trim();
+  const cur = jamEl.value || "";
+  if (cur.includes(trimmed)) {
+    jamEl.value = cur.replace(trimmed, "").replace(/\s{2,}/g, " ").trim();
+  } else {
+    jamEl.value = (cur ? cur.trim() + " " : "") + trimmed + " ";
+  }
+  jamEl.focus();
+};
+
 const ttcNewTaskInputEl = document.getElementById("ttcNewTaskInput");
 const ttcCatChipBtns = document.querySelectorAll("#ttcCategoryChips .task-cat-chip");
 
@@ -853,6 +879,17 @@ document.getElementById("ttcOpenGTasksBtn")?.addEventListener("click", () => {
   navigator.clipboard?.writeText(txt).catch(() => {});
   showToast("Teks disalin! Tinggal tempel di Google Tasks");
   window.open("https://tasks.google.com/", "_blank", "noopener,noreferrer");
+});
+
+document.getElementById("ttcShareToPortalGroupBtn")?.addEventListener("click", async () => {
+  if (!selectedCourseForDetail) return;
+  if (typeof window.shareScheduleCourseToPortalGroup !== "function") {
+    showToast("Fitur grup belum siap.");
+    return;
+  }
+  const dayLabel = selectedDayForDetail || getTodayHariName();
+  const tasks = getCourseTasks(selectedCourseForDetail).filter(t => !t.done);
+  await window.shareScheduleCourseToPortalGroup(selectedCourseForDetail, dayLabel, tasks);
 });
 
 document.getElementById("ttcOtherDaysToggleBtn")?.addEventListener("click", () => {
@@ -2135,9 +2172,13 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
   let myGroups = [];
   let activeGroupId = localStorage.getItem(ACTIVE_GROUP_KEY) || "";
   let activeGroupTasks = [];
+  let activeGroupBroadcasts = [];
+  let isGroupWaDrawerOpen = false;
   let unsubGroups = null;
   let unsubTasks = null;
+  let unsubBroadcasts = null;
   let isInitialTaskLoad = true;
+  let isInitialBroadcastLoad = true;
 
   window.handleDrawerLogoError = function(imgEl) {
     if (!imgEl) return;
@@ -2452,6 +2493,183 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     }
   }
 
+  function syncGroupWaDrawerUI() {
+    const barEl = document.getElementById("groupBar");
+    const drawerBox = document.getElementById("groupWaChatDrawer");
+    const hintEl = document.getElementById("groupExpandHint");
+    const adminComposer = document.getElementById("groupWaAdminComposer");
+    const memberNote = document.getElementById("groupWaMemberReadOnlyNote");
+    if (!barEl || !drawerBox) return;
+
+    barEl.classList.toggle("is-expanded", isGroupWaDrawerOpen);
+    barEl.setAttribute("aria-expanded", String(isGroupWaDrawerOpen));
+    drawerBox.style.display = isGroupWaDrawerOpen ? "block" : "none";
+    if (hintEl) {
+      hintEl.textContent = isGroupWaDrawerOpen
+        ? "Ruang broadcast aktif • Ketuk Tutup Chat untuk meringkas"
+        : "Ketuk papan ini untuk membuka ruang chat broadcast kelas";
+    }
+
+    const grp = getActiveGroup();
+    const isAdmin = Boolean(currentUser && grp && grp.adminUid === currentUser.uid);
+    if (adminComposer) adminComposer.style.display = isAdmin ? "block" : "none";
+    if (memberNote) {
+      if (!currentUser || !grp) {
+        memberNote.style.display = "block";
+        memberNote.textContent = "Masuk Google & pilih grup kelas di ikon gear pojok kanan atas untuk melihat broadcast.";
+      } else if (isAdmin) {
+        memberNote.style.display = "none";
+      } else {
+        memberNote.style.display = "block";
+        memberNote.textContent = "Mode Anggota: Pilih status balasan cepat pada setiap broadcast dari Admin kelas.";
+      }
+    }
+  }
+
+  const BROADCAST_REPLY_TEMPLATES = [
+    "Tugas segera dibuat",
+    "Belum sempat",
+    "Tugas selesai"
+  ];
+
+  async function markGroupBroadcastsAsRead(grp) {
+    if (!currentUser || !grp || !db || grp.adminUid === currentUser.uid) return;
+    if (!isGroupWaDrawerOpen) return;
+    const readerName = currentUser.displayName || currentUser.email || "Anggota";
+    for (const msg of activeGroupBroadcasts) {
+      const readBy = msg.readBy || {};
+      if (!readBy[currentUser.uid]) {
+        try {
+          await updateDoc(doc(db, "study_groups", grp.id, "broadcasts", msg.id), {
+            [`readBy.${currentUser.uid}`]: {
+              name: readerName,
+              readAt: Date.now()
+            }
+          });
+        } catch (err) {
+          console.warn("Gagal mencatat status dibaca:", err);
+        }
+      }
+    }
+  }
+
+  function renderGroupBroadcastMessages() {
+    const listEl = document.getElementById("groupWaMessagesList");
+    if (!listEl) return;
+    const grp = getActiveGroup();
+    if (!currentUser || !grp) {
+      listEl.innerHTML = `<div class="group-wa-empty">Pilih atau buat grup melalui ikon gear (pengaturan) di pojok kanan atas.</div>`;
+      return;
+    }
+    if (activeGroupBroadcasts.length === 0) {
+      listEl.innerHTML = `<div class="group-wa-empty">Belum ada pesan broadcast di grup <b>${escapeQaHtml(grp.name)}</b>.</div>`;
+      return;
+    }
+    const isAdmin = grp.adminUid === currentUser.uid;
+    if (!isAdmin && isGroupWaDrawerOpen) {
+      markGroupBroadcastsAsRead(grp);
+    }
+
+    const totalNonAdminMembers = Math.max((Array.isArray(grp.members) ? grp.members.length : 1) - 1, 0);
+
+    listEl.innerHTML = activeGroupBroadcasts.map(msg => {
+      const timeLabel = msg.createdAt?.toDate
+        ? msg.createdAt.toDate().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+        : "Baru saja";
+      const readBy = msg.readBy || {};
+      const replies = msg.replies || {};
+      const myReplyStatus = replies[currentUser.uid]?.status || "";
+
+      const templateBarHtml = !isAdmin
+        ? `<div class="group-wa-template-reply-bar" role="group" aria-label="Balasan cepat anggota">
+            ${BROADCAST_REPLY_TEMPLATES.map(tpl => `
+              <button
+                type="button"
+                class="bc-tpl-btn ${myReplyStatus === tpl ? "is-active" : ""}"
+                data-bc-reply-msg="${escapeQaHtml(msg.id)}"
+                data-bc-reply-status="${escapeQaHtml(tpl)}"
+              >${escapeQaHtml(tpl)}</button>
+            `).join("")}
+          </div>`
+        : "";
+
+      let adminMonitorHtml = "";
+      if (isAdmin) {
+        const readersList = Object.values(readBy);
+        const repliesList = Object.values(replies);
+        adminMonitorHtml = `
+          <div class="bc-admin-monitor">
+            <div class="bc-monitor-row">
+              <strong>✓✓ Dibaca (${readersList.length}/${totalNonAdminMembers}):</strong>
+              <div class="bc-monitor-badges">
+                ${readersList.length > 0
+                  ? readersList.map(r => `<span class="bc-badge-read">${escapeQaHtml(r.name || "Anggota")}</span>`).join("")
+                  : `<span class="bc-monitor-empty">Belum ada yang membaca</span>`}
+              </div>
+            </div>
+            <div class="bc-monitor-row">
+              <strong>Respon Template (${repliesList.length}):</strong>
+              <div class="bc-monitor-badges">
+                ${repliesList.length > 0
+                  ? repliesList.map(rep => `<span class="bc-badge-reply">${escapeQaHtml(rep.name || "Anggota")}: <b>${escapeQaHtml(rep.status || "-")}</b></span>`).join("")
+                  : `<span class="bc-monitor-empty">Belum ada respon</span>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="group-wa-bubble">
+          <div class="group-wa-bubble-head">
+            <span class="group-wa-sender">${escapeQaHtml(msg.senderName || "Admin Kelas")} &bull; ${escapeQaHtml(msg.course || "Info Kelas")}</span>
+            <span class="group-wa-time">${escapeQaHtml(timeLabel)}</span>
+          </div>
+          <div class="group-wa-bubble-text">${escapeQaHtml(msg.text || "").replace(/\n/g, "<br>")}</div>
+          ${msg.deadline ? `<div class="group-wa-deadline">Tenggat: ${escapeQaHtml(msg.deadline)}</div>` : ""}
+          ${templateBarHtml}
+          ${adminMonitorHtml}
+          <div class="group-wa-bubble-actions">
+            <button type="button" class="ct-btn" data-save-broadcast-personal="${escapeQaHtml(msg.id)}">+ Simpan ke Tugas Saya</button>
+            ${isAdmin ? `<button type="button" class="ct-btn del" data-del-broadcast="${escapeQaHtml(msg.id)}">Hapus</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+    listEl.scrollTop = listEl.scrollHeight;
+  }
+
+  function listenGroupBroadcasts(groupId) {
+    if (unsubBroadcasts) {
+      unsubBroadcasts();
+      unsubBroadcasts = null;
+    }
+    activeGroupBroadcasts = [];
+    isInitialBroadcastLoad = true;
+    if (!groupId || !db) {
+      renderGroupBroadcastMessages();
+      return;
+    }
+
+    const qMsgs = query(
+      collection(db, "study_groups", groupId, "broadcasts"),
+      orderBy("createdAt", "asc")
+    );
+
+    unsubBroadcasts = onSnapshot(qMsgs, snapshot => {
+      const prevLen = activeGroupBroadcasts.length;
+      activeGroupBroadcasts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!isInitialBroadcastLoad && activeGroupBroadcasts.length > prevLen) {
+        const latest = activeGroupBroadcasts[activeGroupBroadcasts.length - 1];
+        showToast(`Broadcast Kelas (${latest.course || "Info"}): ${latest.text || ""}`);
+      }
+      isInitialBroadcastLoad = false;
+      renderGroupBroadcastMessages();
+    }, err => {
+      console.warn("Firestore broadcasts listener warning:", err);
+    });
+  }
+
   function updateGroupHeaderUI() {
     const nameLabel = document.getElementById("activeGroupNameLabel");
     const subLabel = document.getElementById("activeGroupSubLabel");
@@ -2462,20 +2680,26 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
 
     if (!currentUser) {
       nameLabel.textContent = "Grup Kelas: Mode Tamu";
-      subLabel.textContent = "Masuk dengan akun Google untuk membuat atau bergabung ke grup kelas";
+      subLabel.textContent = "Masuk dengan akun Google lalu ketuk ikon gear di pojok kanan atas";
       roleBadge.style.display = "none";
       adminBtn.style.display = "none";
       if (adminSubTab) adminSubTab.style.display = "none";
+      syncGroupWaDrawerUI();
+      renderGroupBroadcastMessages();
+      if (typeof renderTomorrowSection === "function") renderTomorrowSection();
       return;
     }
 
     const grp = getActiveGroup();
     if (!grp) {
       nameLabel.textContent = "Grup Kelas: Belum Memilih Grup";
-      subLabel.textContent = `Kamu tergabung di ${myGroups.length} grup. Klik Kelola Grup untuk memilih/membuat.`;
+      subLabel.textContent = `Kamu tergabung di ${myGroups.length} grup. Ketuk ikon gear di pojok kanan atas untuk memilih/membuat.`;
       roleBadge.style.display = "none";
       adminBtn.style.display = "none";
       if (adminSubTab) adminSubTab.style.display = "none";
+      syncGroupWaDrawerUI();
+      renderGroupBroadcastMessages();
+      if (typeof renderTomorrowSection === "function") renderTomorrowSection();
       return;
     }
 
@@ -2488,7 +2712,60 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     roleBadge.classList.toggle("admin", isAdmin);
     adminBtn.style.display = isAdmin ? "inline-flex" : "none";
     if (adminSubTab) adminSubTab.style.display = isAdmin ? "inline-flex" : "none";
+    syncGroupWaDrawerUI();
+    renderGroupBroadcastMessages();
+    if (typeof renderTomorrowSection === "function") renderTomorrowSection();
   }
+
+  window.isUserPortalGroupAdmin = function() {
+    const grp = getActiveGroup();
+    return Boolean(currentUser && grp && grp.adminUid === currentUser.uid);
+  };
+
+  window.shareScheduleCourseToPortalGroup = async function(courseName, dayLabel, activeTasksList) {
+    const grp = getActiveGroup();
+    if (!currentUser || !grp || grp.adminUid !== currentUser.uid || !db) {
+      showToast("Pastikan Anda masuk Google & menjadi Admin grup aktif.");
+      return;
+    }
+    const schedItems = (ttcSchedule[dayLabel] || []).filter(x => x.course === courseName);
+    const jamInfo = schedItems.map(x => x.jam).filter(Boolean).join(", ");
+    const taskLines = Array.isArray(activeTasksList) && activeTasksList.length > 0
+      ? activeTasksList.map(t => `${t.text}${t.deadline ? ` (${t.deadline})` : ""}`).join("
+")
+      : `Jadwal kuliah ${dayLabel}${jamInfo ? ` pukul ${jamInfo}` : ""}`;
+    const primaryDeadline = (activeTasksList && activeTasksList[0]?.deadline) || "";
+
+    try {
+      await addDoc(collection(db, "study_groups", grp.id, "tasks"), {
+        course: courseName,
+        category: `Jadwal ${dayLabel}`,
+        title: taskLines,
+        deadline: primaryDeadline,
+        note: jamInfo ? `Jam kuliah: ${jamInfo}` : `Dibagikan dari Jadwal ${dayLabel}`,
+        createdBy: currentUser.uid,
+        createdByName: currentUser.displayName || "Admin",
+        createdAt: serverTimestamp()
+      });
+
+      await addDoc(collection(db, "study_groups", grp.id, "broadcasts"), {
+        course: courseName,
+        text: `[Jadwal ${dayLabel}${jamInfo ? ` • ${jamInfo}` : ""}]
+${taskLines}`,
+        deadline: primaryDeadline,
+        senderUid: currentUser.uid,
+        senderName: currentUser.displayName || "Admin Kelas",
+        readBy: {},
+        replies: {},
+        createdAt: serverTimestamp()
+      });
+
+      showToast(`Dibagikan ke grup "${grp.name}" (Portal A-KURASI)!`);
+    } catch (err) {
+      console.error("Share schedule to group failed:", err);
+      showToast(`Gagal membagikan ke Firestore: ${err?.code || "periksa koneksi/rules"}`);
+    }
+  };
 
   function isTaskAlreadySavedToPersonal(courseName, groupTaskId) {
     const list = typeof getCourseTasks === "function" ? getCourseTasks(courseName) : [];
@@ -2648,6 +2925,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     updateGroupHeaderUI();
     renderMyGroupsList();
     listenGroupTasks(groupId);
+    listenGroupBroadcasts(groupId);
   }
 
   function listenUserGroups(uid) {
@@ -2691,6 +2969,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
 
       if (groupChanged || !unsubTasks) {
         listenGroupTasks(activeGroupId);
+        listenGroupBroadcasts(activeGroupId);
       }
     }, err => {
       console.warn("Firestore user groups listener warning:", err);
@@ -2779,6 +3058,137 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     if (e.target === groupModal) groupModal.classList.remove("open");
   });
 
+  // Expandable papan grup ala WhatsApp chat
+  const groupBarCardEl = document.getElementById("groupBar");
+  groupBarCardEl?.addEventListener("click", e => {
+    if (e.target.closest("button, input, textarea, select, a, .group-wa-drawer")) return;
+    isGroupWaDrawerOpen = !isGroupWaDrawerOpen;
+    syncGroupWaDrawerUI();
+    if (isGroupWaDrawerOpen) renderGroupBroadcastMessages();
+  });
+
+  document.getElementById("closeGroupWaDrawerBtn")?.addEventListener("click", e => {
+    e.stopPropagation();
+    isGroupWaDrawerOpen = false;
+    syncGroupWaDrawerUI();
+  });
+
+  // Template chips pada composer chat grup
+  const groupWaMsgInput = document.getElementById("groupWaMessageInput");
+  document.querySelectorAll("#groupWaTemplateChips .task-cat-chip").forEach(chip => {
+    chip.addEventListener("click", e => {
+      e.stopPropagation();
+      if (!groupWaMsgInput) return;
+      const tpl = chip.dataset.tpl || "";
+      const trimmed = tpl.trim();
+      const cur = groupWaMsgInput.value || "";
+      if (cur.includes(trimmed)) {
+        groupWaMsgInput.value = cur.replace(trimmed, "").replace(/\s{2,}/g, " ").trim();
+        chip.classList.remove("active");
+      } else {
+        groupWaMsgInput.value = (cur ? cur.trim() + " " : "") + tpl;
+        chip.classList.add("active");
+      }
+      groupWaMsgInput.focus();
+    });
+  });
+
+  document.getElementById("sendGroupWaBroadcastBtn")?.addEventListener("click", async e => {
+    e.stopPropagation();
+    const grp = getActiveGroup();
+    if (!currentUser || !grp || grp.adminUid !== currentUser.uid || !db) {
+      showToast("Hanya Admin grup yang dapat mengirim pesan broadcast.");
+      return;
+    }
+    const text = (groupWaMsgInput?.value || "").trim();
+    const course = document.getElementById("groupWaCourseSelect")?.value || "Umum / Semua Matkul";
+    const deadline = (document.getElementById("groupWaDeadlineInput")?.value || "").trim();
+    if (!text) {
+      showToast("Tulis pesan / keterangan terlebih dahulu!");
+      return;
+    }
+    try {
+      await addDoc(collection(db, "study_groups", grp.id, "broadcasts"), {
+        course,
+        text,
+        deadline,
+        senderUid: currentUser.uid,
+        senderName: currentUser.displayName || "Admin Kelas",
+        readBy: {},
+        replies: {},
+        createdAt: serverTimestamp()
+      });
+      if (groupWaMsgInput) groupWaMsgInput.value = "";
+      const dlEl = document.getElementById("groupWaDeadlineInput");
+      if (dlEl) dlEl.value = "";
+      document.querySelectorAll("#groupWaTemplateChips .task-cat-chip").forEach(c => c.classList.remove("active"));
+      showToast("Pesan broadcast terkirim ke seluruh anggota!");
+    } catch (err) {
+      console.error("Broadcast error:", err);
+      showToast(`Gagal mengirim pesan (${err?.code || "cek Firestore Rules"})`);
+    }
+  });
+
+  document.getElementById("groupWaMessagesList")?.addEventListener("click", async e => {
+    e.stopPropagation();
+    const grp = getActiveGroup();
+    if (!grp || !currentUser) return;
+
+    const replyBtn = e.target.closest("[data-bc-reply-msg]");
+    if (replyBtn && db) {
+      const msgId = replyBtn.dataset.bcReplyMsg;
+      const statusText = replyBtn.dataset.bcReplyStatus;
+      if (!BROADCAST_REPLY_TEMPLATES.includes(statusText)) return;
+      replyBtn.disabled = true;
+      const memberName = currentUser.displayName || currentUser.email || "Anggota";
+      try {
+        await updateDoc(doc(db, "study_groups", grp.id, "broadcasts", msgId), {
+          [`replies.${currentUser.uid}`]: {
+            name: memberName,
+            status: statusText,
+            updatedAt: Date.now()
+          },
+          [`readBy.${currentUser.uid}`]: {
+            name: memberName,
+            readAt: Date.now()
+          }
+        });
+        showToast(`Respon terkirim: "${statusText}"`);
+      } catch (err) {
+        console.error("Gagal kirim balasan template:", err);
+        showToast(`Gagal mengirim respon (${err?.code || "cek Firestore Rules"})`);
+      } finally {
+        replyBtn.disabled = false;
+      }
+      return;
+    }
+
+    const saveBtn = e.target.closest("[data-save-broadcast-personal]");
+    if (saveBtn) {
+      const msg = activeGroupBroadcasts.find(x => x.id === saveBtn.dataset.saveBroadcastPersonal);
+      if (!msg) return;
+      const targetCourse = TTC_MATKUL_LIST.includes(msg.course) ? msg.course : "Dasar Teknik Elektro";
+      saveGroupTaskToPersonalCourse(grp, {
+        id: "bc-" + msg.id,
+        course: targetCourse,
+        category: "Broadcast Kelas",
+        title: msg.text,
+        deadline: msg.deadline || ""
+      });
+      return;
+    }
+
+    const delBtn = e.target.closest("[data-del-broadcast]");
+    if (delBtn && db) {
+      try {
+        await deleteDoc(doc(db, "study_groups", grp.id, "broadcasts", delBtn.dataset.delBroadcast));
+        showToast("Pesan broadcast dihapus");
+      } catch (err) {
+        showToast(`Gagal menghapus pesan (${err?.code || "error"})`);
+      }
+    }
+  });
+
   document.getElementById("submitCreateGroupBtn")?.addEventListener("click", async () => {
     if (!currentUser || !db) return showToast("Masuk dengan Google dulu!");
     const nameInput = document.getElementById("newGroupNameInput");
@@ -2798,9 +3208,15 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
       if (nameInput) nameInput.value = "";
       setActiveGroup(docRef.id);
       groupModal?.classList.remove("open");
-      showToast(`Grup dibuat! Kode undangan: ${code}`);
-    } catch (_) {
-      showToast("Gagal membuat grup, periksa Firestore Rules");
+      showToast(`Grup "${name}" dibuat! Kode: ${code}`);
+    } catch (err) {
+      console.error("Create group Firestore error:", err);
+      const errCode = err?.code || "unknown";
+      if (errCode === "permission-denied") {
+        showToast("Akses Firestore ditolak (permission-denied). Perbarui Firestore Rules di Firebase Console!");
+      } else {
+        showToast(`Gagal membuat grup (${errCode})`);
+      }
     }
   });
 
@@ -2825,8 +3241,9 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
       setActiveGroup(targetDoc.id);
       groupModal?.classList.remove("open");
       showToast(`Berhasil bergabung ke ${targetDoc.data().name}!`);
-    } catch (_) {
-      showToast("Gagal bergabung ke grup");
+    } catch (err) {
+      console.error("Join group Firestore error:", err);
+      showToast(`Gagal bergabung ke grup (${err?.code || "cek Firestore Rules"})`);
     }
   });
 

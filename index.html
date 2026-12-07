@@ -276,10 +276,12 @@
         </div>
 
         <div id="ttcCategoryChips" class="task-cat-chips">
-          <button type="button" class="task-cat-chip" data-prefix="[Tugas] ">Tugas</button>
-          <button type="button" class="task-cat-chip" data-prefix="[E-Learning] ">E-Learning</button>
-          <button type="button" class="task-cat-chip" data-prefix="[Praktikum] ">Praktikum</button>
-          <button type="button" class="task-cat-chip" data-prefix="[Kuis] ">Kuis</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;E-LEARNING ">&bull;E-LEARNING</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;CATATAN ">&bull;CATATAN</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;SOAL ">&bull;SOAL</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;PROJECT ">&bull;PROJECT</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;PRESENTASI ">&bull;PRESENTASI</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;PRAKTIKUM ">&bull;PRAKTIKUM</button>
         </div>
 
         <div class="ttc-task-form">
@@ -293,25 +295,82 @@
         <div class="ttc-reminder-actions">
           <button type="button" id="ttcCopyTaskBtn" class="mini-action">Salin Pengingat</button>
           <button type="button" id="ttcOpenGTasksBtn" class="mini-action">Buka Google Tasks</button>
+          <button type="button" id="ttcShareToPortalGroupBtn" class="hero-cta-btn" style="display:none;">Bagikan ke Group (Portal A-KURASI)</button>
         </div>
       </div>
     </section>
 
     <!-- VIEW GRUP KELAS -->
     <section id="groupClassViewSection" class="group-view-section sv-hidden">
-      <div class="group-bar" id="groupBar">
+      <div class="group-bar group-panel-card" id="groupBar" role="button" tabindex="0" aria-expanded="false" title="Ketuk papan grup untuk membuka ruang pesan broadcast">
+        <button type="button" class="group-gear-btn" id="openGroupModalBtn" title="Kelola / Pengaturan Grup" aria-label="Pengaturan Grup">
+          <svg class="ic-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
         <div class="group-status-info">
           <div class="group-title-row">
             <span id="activeGroupNameLabel">Grup Kelas: Belum Memilih Grup</span>
             <span class="role-pill" id="activeGroupRoleBadge" style="display:none;">Anggota</span>
           </div>
           <div class="group-sub-row" id="activeGroupSubLabel">
-            Masuk Google lalu buat atau gabung grup kelas untuk menerima info tugas otomatis
+            Masuk Google lalu ketuk ikon gear di pojok kanan atas untuk membuat atau gabung grup kelas
           </div>
+          <div class="group-expand-hint" id="groupExpandHint">Ketuk papan ini untuk membuka ruang chat broadcast kelas</div>
         </div>
+
         <div class="group-bar-actions">
-          <button type="button" class="btn-group-action" id="openGroupModalBtn">Kelola Grup</button>
           <button type="button" class="btn-group-action primary" id="openAdminTaskModalBtn" style="display:none;">+ Catat Tugas Kelas</button>
+        </div>
+
+        <!-- Ruang Chat Broadcast ala WhatsApp (Melebar saat papan grup diklik) -->
+        <div class="group-wa-drawer" id="groupWaChatDrawer" style="display:none;">
+          <div class="group-wa-topbar">
+            <div class="group-wa-room-title">Ruang Broadcast &amp; Info Kelas (Realtime)</div>
+            <button type="button" class="mini-action" id="closeGroupWaDrawerBtn">Tutup Chat</button>
+          </div>
+
+          <div class="group-wa-messages" id="groupWaMessagesList">
+            <div class="group-wa-empty">Belum ada pesan broadcast di grup ini.</div>
+          </div>
+
+          <!-- Composer khusus Admin -->
+          <div class="group-wa-composer" id="groupWaAdminComposer" style="display:none;">
+            <div class="group-wa-template-label">Template Kategori Cepat:</div>
+            <div class="group-wa-template-chips" id="groupWaTemplateChips">
+              <button type="button" class="task-cat-chip" data-tpl="&bull;E-LEARNING ">&bull;E-LEARNING</button>
+              <button type="button" class="task-cat-chip" data-tpl="&bull;CATATAN ">&bull;CATATAN</button>
+              <button type="button" class="task-cat-chip" data-tpl="&bull;SOAL ">&bull;SOAL</button>
+              <button type="button" class="task-cat-chip" data-tpl="&bull;PROJECT ">&bull;PROJECT</button>
+              <button type="button" class="task-cat-chip" data-tpl="&bull;PRESENTASI ">&bull;PRESENTASI</button>
+              <button type="button" class="task-cat-chip" data-tpl="&bull;PRAKTIKUM ">&bull;PRAKTIKUM</button>
+            </div>
+            <div class="group-wa-input-grid">
+              <select id="groupWaCourseSelect" class="ttc-editor-select" aria-label="Pilih Mata Kuliah Broadcast">
+                <option value="Umum / Semua Matkul">Umum / Semua Matkul</option>
+                <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
+                <option value="Kalkulus Dasar">Kalkulus Dasar</option>
+                <option value="Fisika">Fisika</option>
+                <option value="Aljabar Linear">Aljabar Linear</option>
+                <option value="Kimia">Kimia</option>
+                <option value="Pemrograman Dasar">Pemrograman Dasar</option>
+                <option value="Basic English for International Communication (BEIC)">Basic English for International Communication (BEIC)</option>
+                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
+              </select>
+              <input type="text" id="groupWaDeadlineInput" class="ttc-editor-input" placeholder="Tenggat / Jadwal (opsional)" />
+            </div>
+            <div class="group-wa-send-row">
+              <textarea id="groupWaMessageInput" rows="2" placeholder="Ketik keterangan broadcast untuk seluruh anggota grup..."></textarea>
+              <button type="button" class="hero-cta-btn group-wa-send-btn" id="sendGroupWaBroadcastBtn">Kirim</button>
+            </div>
+          </div>
+
+          <div class="group-wa-member-note" id="groupWaMemberReadOnlyNote">
+            Mode Anggota: Klik salah satu tombol status cepat pada pesan broadcast dari Admin kelas.
+          </div>
         </div>
       </div>
 

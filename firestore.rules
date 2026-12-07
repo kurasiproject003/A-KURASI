@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Video rekomendasi komunitas
+    match /curated_videos/{videoId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null
+                            && resource.data.uid == request.auth.uid;
+    }
+
+    // 2. Sinkronisasi jadwal & tugas pribadi pengguna
+    match /user_study_data/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // 3. Grup Kelas (Buat grup, cari kode, gabung anggota)
+    match /study_groups/{groupId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.adminUid == request.auth.uid
+                    && request.auth.uid in request.resource.data.members;
+      allow update: if request.auth != null
+                    && (
+                      resource.data.adminUid == request.auth.uid
+                      || request.auth.uid in request.resource.data.members
+                    );
+      allow delete: if request.auth != null
+                    && resource.data.adminUid == request.auth.uid;
+
+      // Subkoleksi Tugas Kelas (Admin tulis/hapus, semua anggota baca)
+      match /tasks/{taskId} {
+        allow read: if request.auth != null
+                    && request.auth.uid in get(/databases/$(database)/documents/study_groups/$(groupId)).data.members;
+        allow create, update, delete: if request.auth != null
+                                      && get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid;
+      }
+
+      // Subkoleksi Chat Broadcast Realtime (Admin kirim/hapus, semua anggota baca)
+      match /broadcasts/{msgId} {
+        allow read: if request.auth != null
+                    && request.auth.uid in get(/databases/$(database)/documents/study_groups/$(groupId)).data.members;
+        allow create, update, delete: if request.auth != null
+                                      && get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid;
+      }
+    }
+  }
+}
