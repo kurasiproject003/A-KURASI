@@ -21,7 +21,7 @@
       </div>
       <div>
         <div class="drawer-brand-title">A KURASI</div>
-        <div class="drawer-brand-sub">v25.7.12.26</div>
+        <div class="drawer-brand-sub">v23.7.12.26</div>
       </div>
       <button type="button" id="closeDrawerBtn" class="drawer-close-btn" title="Tutup Menu">&#10005;</button>
     </div>
@@ -387,7 +387,47 @@
       Tidak ada topik pembelajaran yang cocok dengan filter atau kata kunci pencarian.
     </div>
 
-    <!-- VIEW RIWAYAT TONTONAN & PROGRES -->
+    <!-- VIEW TANYA AI -->
+    <section id="tanyaAiViewSection" class="qa-card sv-hidden" style="margin-top:12px;">
+      <div class="qa-head-row">
+        <div>
+          <h3>Tanya Jawab AI &amp; Riset Topik</h3>
+          <p class="muted-helper">Cari topik kuliah di Google atau salin prompt terstruktur untuk asisten AI.</p>
+        </div>
+        <button type="button" class="mini-action" onclick="switchPortalSingleView('beranda')">&lsaquo; Beranda</button>
+      </div>
+
+      <div class="qa-controls">
+        <select id="tanyaAiViewCourseFilter">
+          <option value="all">Semua 9 Mata Kuliah</option>
+          <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
+          <option value="Kalkulus Dasar">Kalkulus Dasar</option>
+          <option value="Fisika">Fisika</option>
+          <option value="Aljabar Linear">Aljabar Linear</option>
+          <option value="Kimia">Kimia</option>
+          <option value="Pemrograman Dasar">Pemrograman Dasar</option>
+          <option value="Basic English for International Communication (BEIC)">Basic English for International Communication (BEIC)</option>
+          <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+          <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
+        </select>
+        <div class="qa-input-row">
+          <input type="text" id="tanyaAiViewQuestionInput" placeholder="Ketik topik atau pertanyaan konsep..." />
+          <button type="button" id="tanyaAiViewSearchBtn" class="hero-cta-btn">Cari Google</button>
+        </div>
+      </div>
+
+      <div id="tanyaAiViewChips" class="qa-chips"></div>
+
+      <div class="qa-extra-bar">
+        <button type="button" id="tanyaAiViewCopyPromptBtn" class="mini-action">Salin Prompt untuk AI</button>
+      </div>
+
+      <div id="tanyaAiViewResultBox" class="qa-answer-box">
+        <div class="qa-placeholder">Pilih chip topik di atas atau ketik kata kunci lalu klik <b>Cari Google</b>.</div>
+      </div>
+    </section>
+
+    <!-- VIEW RIWAYAT TONTONAN & PROGRES (Khusus Sidebar / Drawer) -->
     <section id="watchHistorySection" class="watch-history-section sv-hidden">
       <div class="watch-history-head">
         <div>
@@ -579,7 +619,7 @@
     <button type="button" class="taskbar-btn" data-nav="grup">
       <span>Grup</span><span id="taskbarGroupBadge" class="tab-count-badge" style="display:none;">0</span>
     </button>
-    <button type="button" class="taskbar-btn" data-nav="riwayat"><span>Riwayat</span></button>
+    <button type="button" class="taskbar-btn" data-nav="tanya-ai"><span>Tanya AI</span></button>
   </nav>
 
   <script>

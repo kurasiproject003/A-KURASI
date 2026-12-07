@@ -2060,12 +2060,13 @@ renderCards();
 // ============================================================
 (function initYMusicSingleViewAndClassGroups() {
   const ACTIVE_GROUP_KEY = "hcdt_active_group_id";
-  const VALID_VIEWS = ["beranda", "topik", "jadwal", "grup", "riwayat"];
+  const VALID_VIEWS = ["beranda", "topik", "jadwal", "grup", "tanya-ai", "riwayat"];
   const VIEW_TITLES = {
     beranda: "Beranda",
     topik: "Topik Pembelajaran",
     jadwal: "Jadwal & Tugas",
     grup: "Grup Kelas",
+    "tanya-ai": "Tanya AI",
     riwayat: "Riwayat Tontonan"
   };
 
@@ -2101,6 +2102,7 @@ renderCards();
   const carouselEl = document.querySelector(".carousel-section");
   const jadwalEl = document.getElementById("tomorrowScheduleCard");
   const grupEl = document.getElementById("groupClassViewSection");
+  const tanyaAiEl = document.getElementById("tanyaAiViewSection");
   const riwayatEl = document.getElementById("watchHistorySection");
   const courseCatBarEl = document.getElementById("courseCategoryBar");
   const topikHeadEl = document.getElementById("topikSectionHead");
@@ -2175,6 +2177,7 @@ renderCards();
     const isTopik = viewKey === "topik";
     const isJadwal = viewKey === "jadwal";
     const isGrup = viewKey === "grup";
+    const isTanyaAi = viewKey === "tanya-ai";
     const isRiwayat = viewKey === "riwayat";
 
     setGroupVisible([authBarEl], isBeranda);
@@ -2182,6 +2185,7 @@ renderCards();
     setGroupVisible([carouselEl], isBeranda);
     setGroupVisible([jadwalEl], isJadwal);
     setGroupVisible([grupEl], isGrup);
+    setGroupVisible([tanyaAiEl], isTanyaAi);
     setGroupVisible([riwayatEl], isRiwayat);
     setGroupVisible([courseCatBarEl, topikHeadEl, focusToolbarEl, cardsEl, emptyEl], isTopik);
 
@@ -2210,6 +2214,7 @@ renderCards();
       topik: [searchWrapEl, courseCatBarEl, topikHeadEl, cardsEl, emptyEl],
       jadwal: [jadwalEl],
       grup: [grupEl],
+      "tanya-ai": [tanyaAiEl],
       riwayat: [riwayatEl]
     };
 
@@ -2833,7 +2838,64 @@ renderCards();
     });
   }
 
-  switchSingleView("beranda", { scrollTop: false });
+
+  // Wiring khusus view Tanya AI pada taskbar
+  const aiViewCourse = document.getElementById("tanyaAiViewCourseFilter");
+  const aiViewInput = document.getElementById("tanyaAiViewQuestionInput");
+  const aiViewSearchBtn = document.getElementById("tanyaAiViewSearchBtn");
+  const aiViewChips = document.getElementById("tanyaAiViewChips");
+  const aiViewCopyBtn = document.getElementById("tanyaAiViewCopyPromptBtn");
+  const aiViewResult = document.getElementById("tanyaAiViewResultBox");
+
+  function renderTanyaAiViewChips(courseVal) {
+    if (!aiViewChips || typeof COURSE_QUICK_CHIPS === "undefined") return;
+    const list = COURSE_QUICK_CHIPS[courseVal] || COURSE_QUICK_CHIPS.all;
+    aiViewChips.innerHTML = list.map(item =>
+      `<button type="button" class="qa-chip" data-q="${escapeQaHtml(item.q)}">${escapeQaHtml(item.label)}</button>`
+    ).join("");
+    aiViewChips.querySelectorAll(".qa-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const presetQ = chip.dataset.q || "";
+        if (aiViewInput) aiViewInput.value = presetQ;
+        const cVal = aiViewCourse ? aiViewCourse.value : "all";
+        const qStr = buildGoogleSearchQuery(presetQ, cVal);
+        const gUrl = `https://www.google.com/search?q=${encodeURIComponent(qStr)}`;
+        window.open(gUrl, "_blank", "noopener,noreferrer");
+        if (aiViewResult) {
+          aiViewResult.innerHTML = `<div class="qa-result-card"><div class="qa-result-meta"><span>PENCARIAN GOOGLE DIBUKA</span><span>${escapeQaHtml(cVal === "all" ? "Semua Matkul" : cVal)}</span></div><div class="qa-result-title">Kueri: "${escapeQaHtml(qStr)}"</div><div class="qa-result-actions"><a href="${escapeQaHtml(gUrl)}" target="_blank" rel="noopener noreferrer" class="qa-google-link">Buka Hasil di Google</a></div></div>`;
+        }
+      });
+    });
+  }
+
+  function runTanyaAiViewSearch() {
+    const qText = aiViewInput?.value || "";
+    const cVal = aiViewCourse ? aiViewCourse.value : "all";
+    const qStr = buildGoogleSearchQuery(qText, cVal);
+    const gUrl = `https://www.google.com/search?q=${encodeURIComponent(qStr)}`;
+    window.open(gUrl, "_blank", "noopener,noreferrer");
+    if (aiViewResult) {
+      aiViewResult.innerHTML = `<div class="qa-result-card"><div class="qa-result-meta"><span>PENCARIAN GOOGLE DIBUKA</span><span>${escapeQaHtml(cVal === "all" ? "Semua Matkul" : cVal)}</span></div><div class="qa-result-title">Kueri: "${escapeQaHtml(qStr)}"</div><div class="qa-result-actions"><a href="${escapeQaHtml(gUrl)}" target="_blank" rel="noopener noreferrer" class="qa-google-link">Buka Hasil di Google</a></div></div>`;
+    }
+  }
+
+  aiViewSearchBtn?.addEventListener("click", runTanyaAiViewSearch);
+  aiViewInput?.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      runTanyaAiViewSearch();
+    }
+  });
+  aiViewCourse?.addEventListener("change", () => renderTanyaAiViewChips(aiViewCourse.value || "all"));
+  aiViewCopyBtn?.addEventListener("click", () => {
+    const tText = (aiViewInput?.value || "").trim() || "konsep utama pertemuan ini";
+    const cVal = aiViewCourse && aiViewCourse.value !== "all" ? aiViewCourse.value : "mata kuliah";
+    const promptTxt = `Jelaskan secara jelas dan ringkas mengenai "${tText}" pada ${cVal}, sertakan definisi, rumus/kaidah penting, dan 1 contoh penerapan.`;
+    navigator.clipboard?.writeText(promptTxt).then(() => showToast("Prompt disalin! Siap ditempel ke AI"));
+  });
+  renderTanyaAiViewChips(aiViewCourse ? aiViewCourse.value : "all");
+
+    switchSingleView("beranda", { scrollTop: false });
   updateGroupHeaderUI();
   renderClassTasks();
 })();
