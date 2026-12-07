@@ -2154,25 +2154,23 @@ html.mobile-phone-mode .cards-grid {
   border-color: var(--accent);
 }
 
-/* Gambar hero-figur.webp proporsional layar tanpa frame/bingkai di Slide 4 */
+/* Gambar full hero-figur.webp tanpa frame/bingkai di ruang kosong Slide 4 */
 .slide4-figur-wrap {
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 6px;
+  margin-top: 4px;
   padding: 0;
   background: transparent;
   border: none;
   box-shadow: none;
-  overflow: hidden;
 }
 
 .slide4-figur-full {
   display: block;
-  width: auto;
-  max-width: min(76vw, 270px);
-  max-height: clamp(210px, 38vh, 320px);
+  width: 100%;
+  max-width: 460px;
   height: auto;
   object-fit: contain;
   border: none;
@@ -2181,288 +2179,83 @@ html.mobile-phone-mode .cards-grid {
   box-shadow: none;
 }
 
-/* === Kartu Jadwal Hari Ini Hijau Tegas & Tipografi Tugas Profesional === */
-.ttc-sub-task-summary {
+/* === Highlight Dominan Nama Matkul & Detail Tugas (Oranye Bold & Besar) === */
+.today-course-name-featured {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.today-task-preview-box {
   margin-top: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  color: var(--text);
-  font-size: 12.5px;
-  line-height: 1.5;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border-left: 4px solid #f97316;
+  background: rgba(249, 115, 22, 0.1);
 }
 
-.ttc-sub-summary-head {
+.today-task-preview-label {
+  font-size: 10.5px;
   font-weight: 800;
-  font-size: 12px;
-  color: var(--mint-text);
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
   margin-bottom: 4px;
-  letter-spacing: 0.2px;
 }
 
-.ttc-sub-summary-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.today-task-preview-text {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fb923c;
+  line-height: 1.4;
 }
 
-.ttc-sub-summary-list li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 5px;
-  font-size: 12.5px;
+body.light-mode .today-task-preview-text {
+  color: #c2410c;
 }
 
-.ttc-sub-summary-list li.is-done .ttc-sub-text {
-  text-decoration: line-through;
-  opacity: 0.65;
-}
-
-.ttc-sub-matkul {
+#ttcSelectedCourseTitle.ttc-course-hero-title {
+  font-size: 1.38rem;
   font-weight: 800;
   color: var(--text);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin-top: 2px;
 }
 
-.ttc-sub-text {
-  color: var(--text-sec);
-  font-weight: 600;
+.ttc-task-row-featured {
+  padding: 11px 12px;
+  border-radius: 10px;
+  border-left: 4px solid #f97316;
+  background: rgba(249, 115, 22, 0.1);
 }
 
-.ttc-sub-dl {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #f87171;
-}
-
-.ttc-sub-status {
-  font-size: 10.5px;
+.ttc-task-detail-text {
+  font-size: 1.08rem;
   font-weight: 800;
-  padding: 1px 7px;
-  border-radius: 999px;
+  color: #fb923c;
+  line-height: 1.4;
 }
 
-.ttc-sub-status.active {
-  background: rgba(239, 68, 68, 0.18);
-  color: #f87171;
+body.light-mode .ttc-task-detail-text {
+  color: #c2410c;
 }
 
-.ttc-sub-status.done {
-  background: rgba(16, 185, 129, 0.2);
-  color: var(--mint-text);
-}
-
-.today-course-card.today-course-card-pro {
-  background: linear-gradient(145deg, rgba(6, 78, 59, 0.92), rgba(4, 120, 87, 0.78));
-  border: 2px solid #10b981;
-  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  color: #ecfdf5;
-  padding: 14px 15px;
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-}
-
-body.light-mode .today-course-card.today-course-card-pro {
-  background: linear-gradient(145deg, #ecfdf5, #d1fae5);
-  border: 2px solid #059669;
-  color: #064e3b;
-  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.18);
-}
-
-.today-course-card.today-course-card-pro:hover {
-  transform: translateY(-2px);
-  border-color: #34d399;
-  box-shadow: 0 14px 28px rgba(16, 185, 129, 0.32);
-}
-
-.today-course-card.today-course-card-pro.selected {
-  border-color: #6ee7b7;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35), 0 12px 26px rgba(16, 185, 129, 0.28);
-}
-
-.today-course-card-pro .tomorrow-item-top {
-  align-items: flex-start;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.today-course-title-block {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.today-course-name {
-  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -0.2px;
-  color: #ffffff;
-}
-
-body.light-mode .today-course-name {
-  color: #064e3b;
-}
-
-.today-course-time-pill {
-  display: inline-block;
-  width: fit-content;
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  color: #d1fae5;
-}
-
-body.light-mode .today-course-time-pill {
-  background: rgba(5, 150, 105, 0.14);
-  color: #065f46;
-}
-
-.ic-books-stack {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.tomorrow-task-badge-urgent {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: #dc2626;
-  color: #ffffff;
-  border: 1px solid #fca5a5;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.45);
-  white-space: nowrap;
-}
-
-.tomorrow-task-badge-clear {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(255, 255, 255, 0.14);
-  color: #d1fae5;
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 4px 9px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-body.light-mode .tomorrow-task-badge-clear {
-  background: rgba(5, 150, 105, 0.14);
-  color: #065f46;
-}
-
-.today-course-tasks-box {
-  background: rgba(2, 44, 34, 0.58);
-  border: 1px solid rgba(110, 231, 183, 0.38);
-  border-radius: 12px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-body.light-mode .today-course-tasks-box {
-  background: rgba(255, 255, 255, 0.88);
-  border-color: rgba(5, 150, 105, 0.34);
-}
-
-.today-course-tasks-label {
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: #6ee7b7;
-}
-
-body.light-mode .today-course-tasks-label {
-  color: #047857;
-}
-
-.today-course-tasks-ul {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.today-course-task-li {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 7px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: #f8fafc;
-}
-
-body.light-mode .today-course-task-li {
-  color: #0f172a;
-}
-
-.today-course-task-li.is-done .task-li-main {
+.ttc-task-detail-text.ttc-task-done {
   text-decoration: line-through;
-  opacity: 0.6;
-}
-
-.task-bullet-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #34d399;
-  margin-top: 6px;
-  flex-shrink: 0;
-}
-
-.task-li-main {
+  color: var(--text-muted);
   font-weight: 600;
-  flex: 1 1 180px;
 }
 
-.task-li-deadline {
-  font-size: 11px;
+.ttc-deadline-badge {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 0.92rem;
   font-weight: 800;
-  color: #fecaca;
-  background: rgba(220, 38, 38, 0.38);
-  padding: 1px 8px;
-  border-radius: 999px;
+  color: #fbbf24;
 }
 
-body.light-mode .task-li-deadline {
-  color: #b91c1c;
-  background: #fee2e2;
-}
-
-.today-course-card-pro .tomorrow-item-meta {
-  color: #a7f3d0;
-  font-size: 12px;
-}
-
-body.light-mode .today-course-card-pro .tomorrow-item-meta {
-  color: #065f46;
-}
-
-.today-card-footer-hint {
-  font-size: 11px;
-  font-weight: 700;
-  color: #a7f3d0;
-  text-align: right;
-  opacity: 0.9;
-}
-
-body.light-mode .today-card-footer-hint {
-  color: #047857;
+body.light-mode .ttc-deadline-badge {
+  color: #b45309;
 }

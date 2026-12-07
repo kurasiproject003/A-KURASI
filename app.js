@@ -565,7 +565,10 @@ function renderTaskDetailPanel() {
   }
 
   panel.style.display = "block";
-  if (titleEl) titleEl.textContent = selectedCourseForDetail;
+  if (titleEl) {
+    titleEl.textContent = selectedCourseForDetail;
+    titleEl.classList.add("ttc-course-hero-title");
+  }
   if (dayLabelEl) {
     dayLabelEl.textContent = selectedDayForDetail
       ? `Detail & Daftar Tugas (${selectedDayForDetail})`
@@ -576,19 +579,19 @@ function renderTaskDetailPanel() {
   if (!listEl) return;
 
   if (tasks.length === 0) {
-    listEl.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted);">Belum ada tugas tercatat untuk mata kuliah ini.</div>`;
+    listEl.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">Belum ada tugas tercatat untuk mata kuliah ini.</div>`;
     return;
   }
 
   listEl.innerHTML = tasks.map(t => `
-    <div class="ttc-task-row">
+    <div class="ttc-task-row ttc-task-row-featured">
       <div class="ttc-task-left">
         <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTtcTask('${t.id}')" />
-        <span class="${t.done ? "ttc-task-done" : ""}">
-          ${t.text}${t.deadline ? ` <span class="ttc-deadline-red">(${t.deadline})</span>` : ""}
+        <span class="ttc-task-detail-text ${t.done ? "ttc-task-done" : ""}">
+          ${escapeQaHtml(t.text)}${t.deadline ? ` <span class="ttc-deadline-badge">(${escapeQaHtml(t.deadline)})</span>` : ""}
         </span>
       </div>
-      <button type="button" class="ttc-btn ttc-btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="deleteTtcTask('${t.id}')">Hapus</button>
+      <button type="button" class="ttc-btn ttc-btn-ghost" style="padding:5px 10px; font-size:11.5px;" onclick="deleteTtcTask('${t.id}')">Hapus</button>
     </div>
   `).join("");
 }
@@ -661,39 +664,10 @@ function renderTomorrowSection() {
   });
 
   const todayCourses = Array.isArray(ttcSchedule[todayHari]) ? ttcSchedule[todayHari] : [];
-  const booksStackSvg = `<svg class="ic-books-stack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>`;
-
   if (subEl) {
-    const allDetailedTasks = [];
-    todayCourses.forEach(item => {
-      const cTasks = getCourseTasks(item.course);
-      cTasks.forEach(t => {
-        allDetailedTasks.push({ course: item.course, ...t });
-      });
-    });
-
-    if (allDetailedTasks.length > 0) {
-      subEl.className = "ttc-sub-task-summary";
-      subEl.innerHTML = `
-        <div class="ttc-sub-summary-head">Ringkasan Tugas Terdaftar (${todayHari}):</div>
-        <ul class="ttc-sub-summary-list">
-          ${allDetailedTasks.map(t => `
-            <li class="${t.done ? "is-done" : ""}">
-              <span class="ttc-sub-matkul">${escapeQaHtml(t.course)}:</span>
-              <span class="ttc-sub-text">${escapeQaHtml(t.text)}</span>
-              ${t.deadline ? `<span class="ttc-sub-dl">(${escapeQaHtml(t.deadline)})</span>` : ""}
-              <span class="ttc-sub-status ${t.done ? "done" : "active"}">${t.done ? "Selesai" : "Aktif"}</span>
-            </li>
-          `).join("")}
-        </ul>
-      `;
-    } else if (todayCourses.length > 0) {
-      subEl.className = "muted-helper";
-      subEl.textContent = `Belum ada catatan tugas untuk jadwal ${todayHari}. Ketuk kartu mata kuliah di bawah untuk menambahkan tugas.`;
-    } else {
-      subEl.className = "muted-helper";
-      subEl.textContent = `Tidak ada jadwal kuliah pada ${todayHari}. Buka tab Semua Hari atau Atur Jadwal.`;
-    }
+    subEl.textContent = todayCourses.length > 0
+      ? `Prioritas hari ini (${todayHari}): ${todayCourses.length} mata kuliah. Klik mata kuliah untuk mengelola tugas.`
+      : `Tidak ada jadwal kuliah pada ${todayHari}. Cek jadwal hari lain atau klik "Edit Jadwal".`;
   }
 
   if (todayItemsEl) {
@@ -705,36 +679,25 @@ function renderTomorrowSection() {
       ${todayCourses.length === 0
         ? `<div style="font-size:12px; color:var(--text-muted);">Kosong / tidak ada kuliah hari ini.</div>`
         : todayCourses.map(item => {
-            const allCourseTasks = getCourseTasks(item.course);
-            const pendingTasks = allCourseTasks.filter(t => !t.done);
-            const pending = pendingTasks.length;
+            const pending = getCourseTasks(item.course).filter(t => !t.done).length;
             const isSelected = selectedCourseForDetail === item.course;
+            const activeTaskList = getCourseTasks(item.course).filter(t => !t.done);
+            const activePreview = activeTaskList.length > 0
+              ? activeTaskList.map(t => escapeQaHtml(t.text)).join(" • ")
+              : "";
             return `
-              <button type="button" class="today-course-card today-course-card-pro ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${item.course.replace(/'/g, "\\'")}', '${todayHari}')">
+              <button type="button" class="today-course-card ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${item.course.replace(/'/g, "\\'")}', '${todayHari}')">
                 <div class="tomorrow-item-top">
-                  <div class="today-course-title-block">
-                    <span class="today-course-name">${escapeQaHtml(item.course)}</span>
-                    ${item.jam ? `<span class="today-course-time-pill">Pukul ${escapeQaHtml(item.jam)}</span>` : ""}
-                  </div>
-                  ${pending > 0
-                    ? `<span class="tomorrow-task-badge-urgent">${booksStackSvg}<span>${pending} TUGAS AKTIF!!</span></span>`
-                    : `<span class="tomorrow-task-badge-clear">${booksStackSvg}<span>TIDAK ADA TUGAS</span></span>`}
+                  <span class="today-course-name-featured">${escapeQaHtml(item.course)}</span>
+                  <span class="tomorrow-task-count">${pending} tugas aktif</span>
                 </div>
-                ${allCourseTasks.length > 0
-                  ? `<div class="today-course-tasks-box">
-                      <div class="today-course-tasks-label">Detail Tugas (${pending} aktif dari ${allCourseTasks.length} total):</div>
-                      <ul class="today-course-tasks-ul">
-                        ${allCourseTasks.map(t => `
-                          <li class="today-course-task-li ${t.done ? "is-done" : ""}">
-                            <span class="task-bullet-dot"></span>
-                            <span class="task-li-main">${escapeQaHtml(t.text)}</span>
-                            ${t.deadline ? `<span class="task-li-deadline">Tenggat: ${escapeQaHtml(t.deadline)}</span>` : ""}
-                          </li>
-                        `).join("")}
-                      </ul>
-                    </div>`
-                  : `<div class="tomorrow-item-meta">Belum ada rincian tugas &bull; Ketuk kartu ini untuk mencatat tugas</div>`}
-                <div class="today-card-footer-hint">Ketuk kartu untuk tambah / edit / tandai selesai &rsaquo;</div>
+                <div class="tomorrow-item-meta">${item.jam ? `Pukul ${escapeQaHtml(item.jam)} &bull; ` : ""}Klik untuk detail tugas &amp; pengingat</div>
+                ${activePreview ? `
+                  <div class="today-task-preview-box">
+                    <div class="today-task-preview-label">DETAIL TUGAS (${pending} AKTIF DARI ${getCourseTasks(item.course).length} TOTAL):</div>
+                    <div class="today-task-preview-text">&bull; ${activePreview}</div>
+                  </div>
+                ` : ""}
               </button>
             `;
           }).join("")}
