@@ -1,155 +1,661 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A KURASI - Portal Pembelajaran Terkurasi</title>
+  <title>A KURASI — Portal Pembelajaran Terkurasi (Teknik Elektro UNPAM)</title>
   <link rel="icon" href="logo-ak.webp" type="image/webp" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="group-tugas.css" />
 </head>
 <body>
-  <!-- Header Atas -->
-  <header class="topbar">
-    <div class="brand">
-      <img src="logo-ak.webp" alt="Logo A KURASI" class="brand-logo-img" />
-      <div>
-        <h1>A KURASI</h1>
-        <p class="subtitle">Portal Pembelajaran Terkurasi</p>
-      </div>
-    </div>
-    <div class="topbar-actions">
-      <button id="themeToggle" class="icon-btn" title="Ganti Tema (Terang/Gelap)">🌓</button>
-      <button id="authBtn" class="btn-primary">Masuk Google</button>
-    </div>
-  </header>
+  <div id="singleViewLoader" class="single-view-loader"></div>
+  <div id="toast" class="toast"></div>
 
-  <!-- Kontainer Utama -->
-  <main class="container">
-    <!-- VIEW 1: BERANDA -->
-    <section id="view-beranda" class="view active">
-      <!-- Hero Carousel -->
-      <div class="hero-card">
-        <span class="badge">Rekomendasi Minggu Ini</span>
-        <h2 id="heroTitle">Dasar Analisis Rangkaian Listrik & Hukum Kirchhoff</h2>
-        <p id="heroDesc">Kumpulan video terkurasi sesuai silabus semester ini. Klik mulai untuk menonton sambil mencatat.</p>
-        <div class="hero-actions">
-          <button id="heroPlayBtn" class="btn-primary">▶ Putar Sekarang</button>
-          <button class="btn-outline" data-nav="topik">Lihat Semua Topik</button>
+  <!-- Drawer Samping -->
+  <div id="navDrawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="navDrawer" class="nav-drawer" aria-label="Menu Navigasi">
+    <div class="drawer-head">
+      <div class="drawer-logo-slot">
+        <img src="logo-ak.webp" alt="Logo A KURASI" class="drawer-logo-img" data-alt-srcs="UNPAM_logo1.webp" onerror="handleDrawerLogoError(this)" />
+      </div>
+      <div>
+        <div class="drawer-brand-title">A KURASI</div>
+        <div class="drawer-brand-sub">Portal Pembelajaran Terkurasi</div>
+      </div>
+      <button type="button" id="closeDrawerBtn" class="drawer-close-btn" title="Tutup Menu">&#10005;</button>
+    </div>
+
+    <div class="drawer-user-box">
+      <div id="drawerUserName" class="drawer-user-name">Mode Tamu</div>
+      <div id="drawerUserSub" class="drawer-user-sub">Masuk Google untuk sinkronisasi &amp; grup kelas</div>
+    </div>
+
+    <nav class="drawer-nav-list">
+      <button type="button" class="drawer-nav-item active" data-drawer-view="beranda">Beranda</button>
+      <button type="button" class="drawer-nav-item" data-drawer-view="topik">Topik (9 Matkul)</button>
+      <button type="button" class="drawer-nav-item" data-drawer-view="jadwal">Jadwal &amp; Tugas</button>
+      <button type="button" class="drawer-nav-item" data-drawer-view="grup">
+        <span>Grup Kelas</span>
+        <span id="drawerGroupBadgeText" class="drawer-pill-hint">Info &amp; Tugas Kelas</span>
+      </button>
+      <button type="button" class="drawer-nav-item" data-drawer-view="riwayat">Riwayat Tontonan</button>
+    </nav>
+
+    <div class="drawer-extra-actions">
+      <button type="button" id="drawerAddVideoBtn" class="drawer-action-btn">+ Tambah Rekomendasi Video</button>
+      <button type="button" id="drawerGroupManageBtn" class="drawer-action-btn">Kelola Grup Kelas</button>
+      <button type="button" id="drawerRespondentBtn" class="drawer-action-btn">Uji Responden</button>
+      <button type="button" id="drawerThemeBtn" class="drawer-action-btn">Ganti Tema (Gelap / Terang)</button>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <!-- Topbar & Navigasi Utama -->
+    <header class="ymusic-topbar">
+      <div class="ymusic-top-row">
+        <div class="ymusic-left-brand">
+          <button type="button" id="openDrawerBtn" class="ymusic-menu-btn" title="Buka Menu">&#9776;</button>
+          <img src="logo-ak.webp" alt="Logo A KURASI" class="ymusic-top-logo" />
+          <div class="ymusic-title-stack">
+            <span class="ymusic-app-name">A KURASI</span>
+            <span id="ymusicActivePageTitle" class="ymusic-page-pill">Beranda</span>
+          </div>
+        </div>
+        <div class="ymusic-top-actions">
+          <button type="button" id="topQuickSearchBtn" class="ymusic-icon-action" title="Cari Topik">Cari</button>
+          <button type="button" id="themeToggleBtn" class="ymusic-icon-action" title="Ganti Tema"></button>
         </div>
       </div>
 
-      <!-- Filter & Pencarian Cepat -->
-      <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="Cari judul video, mata kuliah, atau topik..." />
+      <div id="ymusicMainTabs" class="ymusic-main-tabs" role="tablist">
+        <button type="button" class="ymusic-main-tab active" data-sv-tab="beranda" role="tab">Beranda</button>
+        <button type="button" class="ymusic-main-tab" data-sv-tab="topik" role="tab">Topik</button>
+        <button type="button" class="ymusic-main-tab" data-sv-tab="jadwal" role="tab">Jadwal</button>
+        <button type="button" class="ymusic-main-tab" data-sv-tab="grup" role="tab">
+          Grup Kelas <span id="mainTabGroupBadge" class="tab-count-badge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="ymusic-main-tab" data-sv-tab="riwayat" role="tab">Riwayat</button>
       </div>
+    </header>
 
-      <!-- Daftar Video Terkurasi -->
-      <div class="section-header">
-        <h3>Video Pembelajaran Terbaru</h3>
-        <span id="videoCount" class="muted-text">0 video</span>
+    <!-- Auth & Aksi Cepat -->
+    <section class="auth-bar">
+      <div class="auth-user-info">
+        <div id="userAvatarBox" class="user-avatar-box"></div>
+        <div>
+          <div id="userNameLabel" class="user-name-label">Mode Tamu</div>
+          <div id="userSubLabel" class="user-sub-label">Masuk dengan akun Google untuk menambah rekomendasi video</div>
+        </div>
       </div>
-      <div id="videoGrid" class="video-grid"></div>
+      <div class="auth-actions">
+        <button type="button" id="googleLoginBtn" class="btn-google">Masuk Google</button>
+        <button type="button" id="googleLogoutBtn" class="btn-logout" style="display:none;">Keluar</button>
+        <button type="button" id="openAddVideoBtn" class="btn-add-video">+ Tambah Video</button>
+      </div>
     </section>
 
-    <!-- VIEW 2: TOPIK PEMBELAJARAN -->
-    <section id="view-topik" class="view">
-      <div class="section-header">
-        <h3>Daftar Topik Mata Kuliah</h3>
+    <!-- Kotak Pencarian + Dropdown 9 Mata Kuliah -->
+    <section class="search-wrap">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Cari matkul, topik, istilah, atau pilih 9 matkul..." autocomplete="off" />
+        <button type="button" id="clearBtn" class="clear-btn" style="display:none;" title="Bersihkan">&#10005;</button>
+        <button type="button" id="searchSubmitBtn" class="search-submit-btn">Cari</button>
+
+        <div id="searchCourseDropdown" class="search-course-dropdown">
+          <div class="search-dd-header">Pilih 1 dari 9 Mata Kuliah</div>
+          <button type="button" class="search-dd-item" data-dd-course="Dasar Teknik Elektro"><span>Dasar Teknik Elektro</span><span class="search-dd-badge">0 Topik</span></button>
+          <button type="button" class="search-dd-item" data-dd-course="Kalkulus Dasar"><span>Kalkulus Dasar</span><span class="search-dd-badge">0 Topik</span></button>
+          <button type="button" class="search-dd-item" data-dd-course="Fisika"><span>Fisika</span><span class="search-dd-badge">0 Topik</span></button>
+          <button type="button" class="search-dd-item" data-dd-course="Aljabar Linear"><span>Aljabar Linear</span><span class="search-dd-badge">0 Topik</span></button>
+          <button type="button" class="search-dd-item" data-dd-course="Kimia"><span>Kimia</span><span class="search-dd-badge">0 Topik</span></button>
+          <button type="button" class="search-dd-item" data-dd-course="Pemrograman Dasar"><span>Pemrograman Dasar</span><span class="search-dd-badge">0 Topik</span></button>
+          <button type="button" class="search-dd-item" data-dd-course="Basic English for International Communication (BEIC)"><span>Basic English for International Communication (BEIC)</span><span class="search-dd-badge">0 Topik</span></button>
+          <button type="button" class="search-dd-item" data-dd-course="Bahasa Indonesia"><span>Bahasa Indonesia</span><span class="search-dd-badge">0 Topik</span></button>
+          <button type="button" class="search-dd-item" data-dd-course="Pendidikan Kewarganegaraan (PKn)"><span>Pendidikan Kewarganegaraan (PKn)</span><span class="search-dd-badge">0 Topik</span></button>
+        </div>
       </div>
-      <div id="topicChips" class="chip-group"></div>
-      <div id="topicVideoGrid" class="video-grid"></div>
     </section>
 
-    <!-- VIEW 3: TAMBAH VIDEO -->
-    <section id="view-tambah" class="view">
-      <div class="form-card">
-        <h3>Tambah Kurasi Video Baru</h3>
-        <p class="muted-text">Bagikan referensi video YouTube yang relevan untuk pembelajaran.</p>
-        <form id="addVideoForm">
-          <div class="form-group">
-            <label for="vidTitle">Judul Materi</label>
-            <input type="text" id="vidTitle" required placeholder="Contoh: Pengenalan Integral Tentu - Kalkulus" />
+    <!-- Carousel / Hero Beranda -->
+    <section class="carousel-section">
+      <div id="carouselTrack" class="carousel-track">
+        <!-- Slide 1: Hero Utama UNPAM -->
+        <div class="carousel-slide">
+          <div class="hero-card">
+            <img src="gedung-2.webp" alt="Kampus UNPAM" class="hero-bg-img" />
+            <div class="hero-scrim"></div>
+            <div class="hero-content">
+              <div class="hero-badge-row">
+                <img src="UNPAM_logo1.webp" alt="Logo UNPAM" class="hero-unpam-badge" />
+                <span class="hero-kicker">A KURASI &bull; Teknik Elektro UNPAM</span>
+              </div>
+              <h2 class="hero-title">Mulai Petualangan Belajarmu!</h2>
+              <p class="hero-desc">Materi kuliah Teknik Elektro UNPAM terkurasi simpel &amp; praktis untuk 9 mata kuliah semester ini.</p>
+              <div class="hero-cta-group">
+                <button type="button" id="goToCoursesBtn" class="hero-cta-btn">Panduan Web &rsaquo;</button>
+                <button type="button" id="goToQaSlideBtn" class="hero-cta-btn secondary">Tanya Jawab AI &rsaquo;</button>
+              </div>
+            </div>
+            <img src="hero-figur.webp" alt="Mahasiswa Teknik Elektro" class="hero-figur-img" />
           </div>
-          <div class="form-group">
-            <label for="vidUrl">Tautan YouTube</label>
-            <input type="url" id="vidUrl" required placeholder="https://www.youtube.com/watch?v=..." />
+
+          <div class="media-showcase-card" id="videoProfilSection">
+            <div class="media-showcase-head">
+              <div>
+                <div class="media-showcase-title">Video Profil Portal Kurasi</div>
+                <div class="media-showcase-sub">Menampilkan <code>videoupdate.mp4</code> langsung di Beranda (optimal via HTTPS / GitHub Pages)</div>
+              </div>
+              <div class="media-showcase-actions">
+                <button type="button" id="toggleHeroVideoPlayBtn" class="mini-action">Putar / Jeda</button>
+                <button type="button" id="toggleHeroVideoMuteBtn" class="mini-action">Suara: Hidup</button>
+                <button type="button" id="restartHeroVideoBtn" class="mini-action">Ulang</button>
+              </div>
+            </div>
+            <div id="heroVideoSlot" class="hero-video-slot">
+              <video
+                id="heroProfileVideo"
+                class="hero-profile-video"
+                src="videoupdate.mp4"
+                poster="gedung-2.webp"
+                controls
+                playsinline
+                preload="metadata"
+              >
+                Browser Anda tidak mendukung pemutar video HTML5.
+              </video>
+              <div id="heroVideoPoster" class="hero-video-poster" role="button" tabindex="0" style="display:none;">
+                <div class="poster-play-circle">&#9654;</div>
+                <div class="poster-text">Video <code>videoupdate.mp4</code> belum termuat — ketuk untuk mencoba lagi</div>
+              </div>
+            </div>
+            <p id="heroVideoStatusNote" class="media-showcase-caption">Cuplikan presentasi fitur utama portal kurasi pembelajaran Kelompok 4.</p>
           </div>
-          <div class="form-group">
-            <label for="vidTopic">Mata Kuliah / Topik</label>
-            <select id="vidTopic" required>
-              <option value="Kalkulus">Kalkulus</option>
-              <option value="Fisika Dasar">Fisika Dasar</option>
-              <option value="Aljabar Linear">Aljabar Linear</option>
-              <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
-              <option value="Pemrograman Dasar">Pemrograman Dasar</option>
-              <option value="Kimia Dasar">Kimia Dasar</option>
-            </select>
+
+          <div class="credit-banner">
+            <div class="credit-title">Dikembangkan oleh Kelompok 4 Bahasa Indonesia</div>
+            <div class="credit-members">
+              &bull; Khusnul Adim (261010100279)<br />
+              &bull; Stefanus Gian Praditya (261010100313)
+            </div>
+            <div class="credit-prodi">Prodi Teknik Elektro UNPAM</div>
           </div>
-          <div class="form-group">
-            <label for="vidNotes">Ringkasan Singkat</label>
-            <textarea id="vidNotes" rows="3" placeholder="Poin penting yang dibahas dalam video..."></textarea>
+        </div>
+
+        <!-- Slide 2: Panduan Portal & Fitur -->
+        <div class="carousel-slide">
+          <div class="guide-card">
+            <div class="guide-mascot-row">
+              <img id="mascotKhusnulImg" src="mascot-1.webp" alt="Maskot 1" class="guide-mascot-img" />
+              <button type="button" id="animeBubbleBtn" class="guide-bubble">
+                Pilih mata kuliah lewat kolom pencarian di atas, lalu pelajari video berdampingan dengan ringkasan konsep dan glosarium istilah.
+              </button>
+            </div>
+            <div class="guide-mascot-row">
+              <img id="mascotStefanusImg" src="mascot-2.webp" alt="Maskot 2" class="guide-mascot-img" />
+              <button type="button" id="stefanusBubbleBtn" class="guide-bubble">
+                Kelola jadwal kuliah mingguan serta daftar tugas tiap mata kuliah dan salin pengingat langsung ke Google Tasks.
+              </button>
+            </div>
+            <div class="guide-actions">
+              <button type="button" id="guideJumpTopikBtn" class="hero-cta-btn">Buka Daftar Topik &rsaquo;</button>
+            </div>
           </div>
-          <button type="submit" class="btn-primary full-width">Simpan ke Daftar Kurasi</button>
-        </form>
+        </div>
+
+        <!-- Slide 3: Panduan Grup & Progres -->
+        <div class="carousel-slide">
+          <div class="guide-card">
+            <h3>Panduan Kolaborasi Grup &amp; Pelacakan Belajar</h3>
+            <p class="muted-helper">
+              1. Admin grup kelas dapat mencatat tugas per mata kuliah, lalu anggota grup dapat menyimpannya langsung ke <b>Tugas Matkul Saya</b>.<br />
+              2. Tandai topik yang sudah dipahami agar progres belajar terpantau otomatis.
+            </p>
+            <div class="guide-actions">
+              <button type="button" class="hero-cta-btn" onclick="switchPortalSingleView('grup')">Buka Grup Kelas &rsaquo;</button>
+              <button type="button" class="hero-cta-btn secondary" onclick="switchPortalSingleView('jadwal')">Buka Jadwal &amp; Tugas &rsaquo;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 4: Tanya Jawab AI & Pencarian Topik -->
+        <div class="carousel-slide">
+          <div class="qa-card">
+            <div class="qa-head-row">
+              <div>
+                <h3>Tanya Jawab AI &amp; Riset Topik</h3>
+                <p class="muted-helper">Cari topik luas di Google atau salin prompt terstruktur untuk asisten AI.</p>
+              </div>
+              <button type="button" id="qaBackSlideBtn" class="mini-action">&lsaquo; Kembali</button>
+            </div>
+
+            <div class="qa-controls">
+              <select id="qaCourseFilter">
+                <option value="all">Semua 9 Mata Kuliah</option>
+          <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
+          <option value="Kalkulus Dasar">Kalkulus Dasar</option>
+          <option value="Fisika">Fisika</option>
+          <option value="Aljabar Linear">Aljabar Linear</option>
+          <option value="Kimia">Kimia</option>
+          <option value="Pemrograman Dasar">Pemrograman Dasar</option>
+          <option value="Basic English for International Communication (BEIC)">Basic English for International Communication (BEIC)</option>
+          <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+          <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
+              </select>
+              <div class="qa-input-row">
+                <input type="text" id="qaQuestionInput" placeholder="Ketik topik atau pertanyaan konsep..." />
+                <button type="button" id="qaAskBtn" class="hero-cta-btn">Cari Google</button>
+              </div>
+            </div>
+
+            <div id="qaQuickChips" class="qa-chips"></div>
+
+            <div class="qa-extra-bar">
+              <button type="button" id="copyPromptForAiBtn" class="mini-action">Salin Prompt untuk AI</button>
+            </div>
+
+            <div id="qaAnswerBox" class="qa-answer-box">
+              <div class="qa-placeholder">Pilih chip topik di atas atau ketik kata kunci lalu klik <b>Cari Google</b>.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="carousel-dots">
+        <button type="button" class="dot-btn active" data-slide="0" aria-label="Slide 1"></button>
+        <button type="button" class="dot-btn" data-slide="1" aria-label="Slide 2"></button>
+        <button type="button" class="dot-btn" data-slide="2" aria-label="Slide 3"></button>
+        <button type="button" class="dot-btn" data-slide="3" aria-label="Slide 4"></button>
       </div>
     </section>
 
-    <!-- VIEW 4: JADWAL KULIAH -->
-    <section id="view-jadwal" class="view">
-      <div class="section-header">
-        <h3>Jadwal Kuliah & Pengingat</h3>
+    <!-- VIEW JADWAL & TUGAS MATKUL -->
+    <section id="tomorrowScheduleCard" class="weekly-card sv-hidden">
+      <div class="weekly-head">
+        <div>
+          <h3 id="ttcHeading">Jadwal Kuliah</h3>
+          <div id="ttcTodayPill" class="ttc-today-pill">Hari ini • Besok</div>
+          <p id="ttcSubInfo" class="muted-helper"></p>
+        </div>
+        <div class="weekly-head-actions">
+          <span id="ttcLockBadge" class="ttc-badge">Terkunci</span>
+          <button type="button" id="ttcToggleAllBtn" class="weekly-toggle-btn">Semua Jadwal</button>
+          <button type="button" id="ttcEditToggleBtn" class="weekly-toggle-btn">Edit Jadwal</button>
+          <button type="button" id="ttcSaveLockBtn" class="weekly-toggle-btn save-btn" style="display:none;">Simpan &amp; Kunci</button>
+        </div>
       </div>
-      <div id="scheduleList" class="schedule-list"></div>
+
+      <div id="jadwalSubTabs" class="ymusic-subtabs">
+        <button type="button" class="ymusic-subtab active" data-jadwal-sub="today">Hari Ini</button>
+        <button type="button" class="ymusic-subtab" data-jadwal-sub="other">Besok &amp; Hari Lain</button>
+        <button type="button" class="ymusic-subtab" data-jadwal-sub="all">Semua Hari</button>
+        <button type="button" class="ymusic-subtab" data-jadwal-sub="edit">Atur Jadwal</button>
+      </div>
+
+      <div id="ttcTodayItemsContainer" class="today-items-container"></div>
+
+      <div class="tomorrow-actions-row">
+        <button type="button" id="ttcOtherDaysToggleBtn" class="weekly-toggle-btn">Jadwal Besok &amp; Hari Lain</button>
+        <button type="button" id="ttcInlineEditBtn" class="weekly-toggle-btn">Edit</button>
+        <button type="button" id="ttcInlineSaveBtn" class="weekly-toggle-btn save-btn" style="display:none;">Simpan</button>
+      </div>
+
+      <div id="ttcOtherDaysList" class="other-days-grid" style="display:none;"></div>
+      <div id="ttcAllScheduleBox" class="ttc-all-grid" style="display:none;"></div>
+      <div id="ttcWeeklyEditor" class="ttc-editor-grid" style="display:none;"></div>
+
+      <div id="ttcDetailPanel" class="ttc-detail-panel" style="display:none;">
+        <div class="ttc-detail-head">
+          <div>
+            <div id="ttcDetailDayLabel" class="ttc-detail-day">Detail &amp; Daftar Tugas</div>
+            <h4 id="ttcSelectedCourseTitle" class="ttc-detail-title">Mata Kuliah</h4>
+          </div>
+          <button type="button" id="ttcCloseDetailBtn" class="mini-action">Tutup</button>
+        </div>
+
+        <div id="ttcCategoryChips" class="task-cat-chips">
+          <button type="button" class="task-cat-chip" data-prefix="[Tugas] ">Tugas</button>
+          <button type="button" class="task-cat-chip" data-prefix="[E-Learning] ">E-Learning</button>
+          <button type="button" class="task-cat-chip" data-prefix="[Praktikum] ">Praktikum</button>
+          <button type="button" class="task-cat-chip" data-prefix="[Kuis] ">Kuis</button>
+        </div>
+
+        <div class="ttc-task-form">
+          <input type="text" id="ttcNewTaskInput" placeholder="Tulis tugas baru untuk mata kuliah ini..." />
+          <input type="text" id="ttcNewTaskDeadline" placeholder="Tenggat (opsional)" />
+          <button type="button" id="ttcAddTaskBtn" class="hero-cta-btn">+ Tambah Tugas</button>
+        </div>
+
+        <div id="ttcTaskItemsList" class="ttc-task-list"></div>
+
+        <div class="ttc-reminder-actions">
+          <button type="button" id="ttcCopyTaskBtn" class="mini-action">Salin Pengingat</button>
+          <button type="button" id="ttcOpenGTasksBtn" class="mini-action">Buka Google Tasks</button>
+        </div>
+      </div>
     </section>
 
-    <!-- VIEW 5: RIWAYAT TONTONAN -->
-    <section id="view-riwayat" class="view">
-      <div class="section-header">
-        <h3>Riwayat Tontonan</h3>
-        <button id="clearHistoryBtn" class="btn-text">Hapus Riwayat</button>
+    <!-- VIEW GRUP KELAS -->
+    <section id="groupClassViewSection" class="group-view-section sv-hidden">
+      <div class="group-bar" id="groupBar">
+        <div class="group-status-info">
+          <div class="group-title-row">
+            <span id="activeGroupNameLabel">Grup Kelas: Belum Memilih Grup</span>
+            <span class="role-pill" id="activeGroupRoleBadge" style="display:none;">Anggota</span>
+          </div>
+          <div class="group-sub-row" id="activeGroupSubLabel">
+            Masuk Google lalu buat atau gabung grup kelas untuk menerima info tugas otomatis
+          </div>
+        </div>
+        <div class="group-bar-actions">
+          <button type="button" class="btn-group-action" id="openGroupModalBtn">Kelola Grup</button>
+          <button type="button" class="btn-group-action primary" id="openAdminTaskModalBtn" style="display:none;">+ Catat Tugas Kelas</button>
+        </div>
       </div>
-      <div id="historyList" class="video-grid"></div>
-    </section>
-  </main>
 
-  <!-- Floating / Docked Mini Video Player -->
-  <div id="floatingPlayer" class="floating-player hidden">
-    <div class="player-header" id="playerDragHandle">
-      <span id="playerTitle" class="player-title">Memutar Video...</span>
-      <div class="player-controls">
-        <button id="dockToggleBtn" title="Kunci/Lepas Pemutar">📌</button>
-        <button id="closePlayerBtn" title="Tutup Pemutar">✕</button>
+      <div id="groupSubTabs" class="ymusic-subtabs">
+        <button type="button" class="ymusic-subtab active" data-group-sub="tasks">Daftar Tugas</button>
+        <button type="button" class="ymusic-subtab" data-group-sub="manage">Buat / Gabung Grup</button>
+        <button type="button" class="ymusic-subtab" id="groupSubTabAdmin" data-group-sub="create-task" style="display:none;">+ Catat Tugas</button>
+      </div>
+
+      <div class="class-tasks-panel" id="classTasksPanel">
+        <div class="class-tasks-head">
+          <h3>Info &amp; Tugas Grup Kelas <span class="notif-badge" id="classTaskCountBadge">0</span></h3>
+          <button type="button" class="ct-btn" id="copyGroupCodeBtn">Salin Kode Grup</button>
+        </div>
+        <div class="class-task-list" id="classTaskList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW TOPIK PEMBELAJARAN (9 MATA KULIAH) -->
+    <div id="courseCategoryBar" class="course-cat-bar sv-hidden">
+      <button type="button" class="course-cat-pill active" data-cat-course="all">Semua (9 Matkul)</button>
+        <button type="button" class="course-cat-pill" data-cat-course="Dasar Teknik Elektro">Dasar Teknik Elektro</button>
+        <button type="button" class="course-cat-pill" data-cat-course="Kalkulus Dasar">Kalkulus Dasar</button>
+        <button type="button" class="course-cat-pill" data-cat-course="Fisika">Fisika</button>
+        <button type="button" class="course-cat-pill" data-cat-course="Aljabar Linear">Aljabar Linear</button>
+        <button type="button" class="course-cat-pill" data-cat-course="Kimia">Kimia</button>
+        <button type="button" class="course-cat-pill" data-cat-course="Pemrograman Dasar">Pemrograman Dasar</button>
+        <button type="button" class="course-cat-pill" data-cat-course="Basic English for International Communication (BEIC)">Basic English for International Communication</button>
+        <button type="button" class="course-cat-pill" data-cat-course="Bahasa Indonesia">Bahasa Indonesia</button>
+        <button type="button" class="course-cat-pill" data-cat-course="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan</button>
+    </div>
+
+    <div id="topikSectionHead" class="section-head sv-hidden">
+      <div>
+        <h2 id="activeFilterLabel">Semua</h2>
+        <span class="muted-helper">Klik kartu untuk mode fokus atau buka tab Video / Ringkasan / Istilah.</span>
+      </div>
+      <button type="button" id="resetFilterBtn" class="mini-action">Reset Filter</button>
+    </div>
+
+    <div id="focusToolbar" class="focus-toolbar sv-hidden">
+      <button type="button" id="exitFocusBtn" class="mini-action">&lsaquo; Semua Topik</button>
+      <div class="focus-nav-group">
+        <button type="button" id="prevFocusBtn" class="mini-action">&lsaquo; Sebelumnya</button>
+        <button type="button" id="nextFocusBtn" class="mini-action">Berikutnya &rsaquo;</button>
       </div>
     </div>
-    <div class="player-frame-wrap">
-      <iframe id="ytIframe" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+    <main id="cardsContainer" class="cards-grid sv-hidden"></main>
+
+    <div id="emptyBox" class="empty-box" style="display:none;">
+      Tidak ada topik pembelajaran yang cocok dengan filter atau kata kunci pencarian.
+    </div>
+
+    <!-- VIEW RIWAYAT TONTONAN & PROGRES -->
+    <section id="watchHistorySection" class="watch-history-section sv-hidden">
+      <div class="watch-history-head">
+        <div>
+          <h3>Riwayat &amp; Progres Belajar</h3>
+          <p class="muted-helper">Progres topik selesai: <strong id="progressText">0 / 0</strong></p>
+        </div>
+        <div class="watch-history-actions">
+          <button type="button" id="copyWatchProofBtn" class="mini-action">Salin Bukti Rekap</button>
+          <button type="button" id="openModalBtn" class="mini-action">Uji Responden</button>
+          <button type="button" id="watchHistoryToggleBtn" class="mini-action" aria-expanded="true">
+            <span id="watchHistoryToggleLabel">Tutup</span>
+          </button>
+        </div>
+      </div>
+      <div id="watchHistoryBody" class="watch-history-body"></div>
+    </section>
+  </div>
+
+  <!-- Floating / Docked Video Player Bar -->
+  <div id="persistentVideoBar" class="persistent-video-bar">
+    <div class="pvb-header">
+      <span id="pvbTitle" class="pvb-title">Pemutar Video</span>
+      <div class="pvb-actions">
+        <a id="pvbYtLink" href="#" target="_blank" rel="noopener noreferrer" class="pvb-yt-link">YouTube</a>
+        <button type="button" id="pvbDockBtn" class="weekly-toggle-btn">Pindah ke Kartu</button>
+        <button type="button" id="pvbCloseBtn" class="pvb-close-btn" title="Tutup">&#10005;</button>
+      </div>
+    </div>
+    <div id="pvbVideoSlot" class="pvb-video-slot"></div>
+  </div>
+
+  <!-- Modal Tambah Video Custom -->
+  <div id="addVideoModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Tambah Rekomendasi Video</h3>
+      <p>Bagikan tautan video YouTube materi kuliah untuk komunitas belajar.</p>
+
+      <label for="vidCourse">Mata Kuliah</label>
+      <select id="vidCourse">
+          <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
+          <option value="Kalkulus Dasar">Kalkulus Dasar</option>
+          <option value="Fisika">Fisika</option>
+          <option value="Aljabar Linear">Aljabar Linear</option>
+          <option value="Kimia">Kimia</option>
+          <option value="Pemrograman Dasar">Pemrograman Dasar</option>
+          <option value="Basic English for International Communication (BEIC)">Basic English for International Communication (BEIC)</option>
+          <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+          <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
+      </select>
+
+      <label for="vidWeek">Topik / Pertemuan</label>
+      <input type="text" id="vidWeek" placeholder="Contoh: Pertemuan 3 — Hukum Kirchhoff" />
+
+      <label for="vidTitle">Judul Video</label>
+      <input type="text" id="vidTitle" placeholder="Judul materi pembelajaran" />
+
+      <label for="vidUrl">Tautan atau ID YouTube</label>
+      <input type="text" id="vidUrl" placeholder="https://www.youtube.com/watch?v=..." />
+
+      <label for="vidSummary">Ringkasan Singkat</label>
+      <textarea id="vidSummary" rows="2" placeholder="Ringkasan poin utama materi..."></textarea>
+
+      <label for="vidTerm">Istilah Kunci (Opsional, format: Istilah: Definisi)</label>
+      <input type="text" id="vidTerm" placeholder="Contoh: Impedansi: Hambatan total pada rangkaian AC" />
+
+      <div class="modal-actions">
+        <button type="button" id="closeAddVideoBtn" class="mini-action">Batal</button>
+        <button type="button" id="saveCustomVideoBtn" class="test-btn">Simpan Video</button>
+      </div>
     </div>
   </div>
 
-  <!-- Navigasi Bawah -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-target="beranda">
-      <span class="nav-icon">🏠</span>
-      <span class="nav-label">Beranda</span>
+  <!-- Modal Uji Responden -->
+  <div id="feedbackModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Instrumen Uji Responden</h3>
+      <p>Berikan skor keterbacaan &amp; kemanfaatan portal (skala 1–5).</p>
+
+      <label for="fbName">Nama / Inisial Responden</label>
+      <input type="text" id="fbName" placeholder="Contoh: Responden 01 / Mahasiswa TE" />
+
+      <div class="score-grid">
+        <div><label for="u1">U1: Kejelasan Navigasi</label><select id="u1"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+        <div><label for="u2">U2: Kerapian Materi</label><select id="u2"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+        <div><label for="u3">U3: Kemudahan Video</label><select id="u3"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+        <div><label for="u4">U4: Jadwal &amp; Tugas</label><select id="u4"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+        <div><label for="u5">U5: Kenyamanan Tampilan</label><select id="u5"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+      </div>
+
+      <label for="fbNote">Catatan / Masukan</label>
+      <textarea id="fbNote" rows="2" placeholder="Saran perbaikan atau kesan penggunaan..."></textarea>
+
+      <div class="modal-actions">
+        <button type="button" id="copyRekapBtn" class="mini-action">Salin Rekap</button>
+        <button type="button" id="closeModalBtn" class="mini-action">Tutup</button>
+        <button type="button" id="submitFeedbackBtn" class="test-btn">Simpan Skor</button>
+      </div>
+
+      <div class="rekap-box">
+        <div id="rekapCountLabel" class="rekap-head">Rekap Responden (0)</div>
+        <div id="rekapList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Grup Kelas -->
+  <div id="groupManageModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Kelola Grup Kelas</h3>
+      <p>1 Admin mencatat tugas kuliah, seluruh anggota grup langsung mendapat notifikasi di portal.</p>
+
+      <label>Grup yang Kamu Ikuti</label>
+      <div id="myGroupsList" style="margin-bottom:12px;">
+        <div style="font-size:12px; color:var(--text-muted);">Belum bergabung ke grup mana pun.</div>
+      </div>
+
+      <hr style="border:0; border-top:1px dashed var(--border); margin:12px 0;">
+
+      <label for="joinGroupCodeInput">Gabung Grup dengan Kode Undangan</label>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" id="joinGroupCodeInput" placeholder="Contoh: ELK-8A2K" style="margin-bottom:0; text-transform:uppercase;" />
+        <button type="button" class="test-btn" id="submitJoinGroupBtn" style="white-space:nowrap;">Gabung</button>
+      </div>
+
+      <hr style="border:0; border-top:1px dashed var(--border); margin:12px 0;">
+
+      <label for="newGroupNameInput">Atau Buat Grup Kelas Baru (Otomatis Jadi Admin)</label>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" id="newGroupNameInput" placeholder="Contoh: Teknik Elektro 01TPLE001" style="margin-bottom:0;" />
+        <button type="button" class="test-btn" id="submitCreateGroupBtn" style="white-space:nowrap;">Buat Grup</button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="mini-action" id="closeGroupModalBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Admin Catat Tugas Kelas -->
+  <div id="adminTaskModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Catat Tugas untuk Satu Kelas</h3>
+      <p>Tugas ini akan langsung muncul dan mengirim notifikasi ke seluruh anggota grup aktif.</p>
+
+      <label for="gtCourse">Mata Kuliah</label>
+      <select id="gtCourse">
+          <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
+          <option value="Kalkulus Dasar">Kalkulus Dasar</option>
+          <option value="Fisika">Fisika</option>
+          <option value="Aljabar Linear">Aljabar Linear</option>
+          <option value="Kimia">Kimia</option>
+          <option value="Pemrograman Dasar">Pemrograman Dasar</option>
+          <option value="Basic English for International Communication (BEIC)">Basic English for International Communication (BEIC)</option>
+          <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+          <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
+      </select>
+
+      <label for="gtCategory">Kategori</label>
+      <select id="gtCategory">
+        <option value="Tugas Mingguan">Tugas Mingguan</option>
+        <option value="E-Learning">E-Learning</option>
+        <option value="Project / Laporan">Project / Laporan</option>
+        <option value="Praktikum">Praktikum</option>
+        <option value="Presentasi">Presentasi</option>
+        <option value="Kuis / Ujian">Kuis / Ujian</option>
+      </select>
+
+      <label for="gtTitle">Judul Tugas / Instruksi Singkat</label>
+      <input type="text" id="gtTitle" placeholder="Contoh: Kerjakan Latihan Hukum Kirchhoff Soal 1-5" />
+
+      <label for="gtDeadline">Tenggat Waktu (Opsional)</label>
+      <input type="text" id="gtDeadline" placeholder="Contoh: Kamis, 10 Des 2026 pukul 23.59 WIB" />
+
+      <label for="gtNote">Catatan Tambahan</label>
+      <textarea id="gtNote" rows="2" placeholder="Keterangan pengumpulan atau link referensi..."></textarea>
+
+      <div class="modal-actions">
+        <button type="button" id="closeAdminTaskModalBtn" class="mini-action">Batal</button>
+        <button type="button" id="submitAdminTaskBtn" class="test-btn">Kirim ke Kelas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Taskbar -->
+  <nav id="bottomTaskbar" class="bottom-taskbar">
+    <button type="button" class="taskbar-btn active" data-nav="beranda"><span>Beranda</span></button>
+    <button type="button" class="taskbar-btn" data-nav="topik"><span>Topik</span></button>
+    <button type="button" class="taskbar-btn" data-nav="jadwal"><span>Jadwal</span></button>
+    <button type="button" class="taskbar-btn" data-nav="grup">
+      <span>Grup</span><span id="taskbarGroupBadge" class="tab-count-badge" style="display:none;">0</span>
     </button>
-    <button class="nav-item" data-target="topik">
-      <span class="nav-icon">📚</span>
-      <span class="nav-label">Topik</span>
-    </button>
-    <button class="nav-item" data-target="tambah">
-      <span class="nav-icon">➕</span>
-      <span class="nav-label">Tambah</span>
-    </button>
-    <button class="nav-item" data-target="jadwal">
-      <span class="nav-icon">📅</span>
-      <span class="nav-label">Jadwal</span>
-    </button>
-    <button class="nav-item" data-target="riwayat">
-      <span class="nav-icon">🕒</span>
-      <span class="nav-label">Riwayat</span>
-    </button>
+    <button type="button" class="taskbar-btn" data-nav="riwayat"><span>Riwayat</span></button>
   </nav>
 
+  <script>
+    (function() {
+      const vid = document.getElementById("heroProfileVideo");
+      const poster = document.getElementById("heroVideoPoster");
+      const playBtn = document.getElementById("toggleHeroVideoPlayBtn");
+      const muteBtn = document.getElementById("toggleHeroVideoMuteBtn");
+      const restartBtn = document.getElementById("restartHeroVideoBtn");
+      const note = document.getElementById("heroVideoStatusNote");
+      if (!vid) return;
+
+      function syncMuteLabel() {
+        if (muteBtn) muteBtn.textContent = vid.muted ? "Suara: Bisukan" : "Suara: Hidup";
+      }
+
+      if (playBtn) {
+        playBtn.addEventListener("click", function() {
+          if (vid.paused) {
+            vid.play().catch(function() {
+              if (note) note.textContent = "Ketuk langsung pada pemutar video untuk memulai pemutaran.";
+            });
+          } else {
+            vid.pause();
+          }
+        });
+      }
+
+      if (muteBtn) {
+        muteBtn.addEventListener("click", function() {
+          vid.muted = !vid.muted;
+          syncMuteLabel();
+        });
+      }
+
+      if (restartBtn) {
+        restartBtn.addEventListener("click", function() {
+          vid.currentTime = 0;
+          vid.play().catch(function() {});
+        });
+      }
+
+      if (poster) {
+        poster.addEventListener("click", function() {
+          poster.style.display = "none";
+          vid.style.display = "block";
+          vid.load();
+          vid.play().catch(function() {});
+        });
+      }
+
+      vid.addEventListener("error", function() {
+        if (note) note.textContent = "File videoupdate.mp4 tidak ditemukan di folder proyek atau sedang diblokir browser.";
+      });
+
+      syncMuteLabel();
+    })();
+  </script>
+  <script src="watch-tracker.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
