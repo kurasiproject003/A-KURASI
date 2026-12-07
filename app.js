@@ -2211,30 +2211,30 @@ renderCards();
   window.switchPortalSingleView = switchSingleView;
   window.getPortalSingleView = () => currentSingleView;
 
-  // Sub-tabs Jadwal
+  // Sub-tabs Jadwal (sinkron dengan state tampilan & mode edit)
   document.querySelectorAll("#jadwalSubTabs .ymusic-subtab").forEach(btn => {
     btn.addEventListener("click", () => {
       const mode = btn.dataset.jadwalSub;
       document.querySelectorAll("#jadwalSubTabs .ymusic-subtab").forEach(b => b.classList.toggle("active", b === btn));
-      const otherList = document.getElementById("ttcOtherDaysList");
-      const allBox = document.getElementById("ttcAllScheduleBox");
-      const editorBox = document.getElementById("ttcWeeklyEditor");
 
       if (mode === "today") {
-        if (otherList) otherList.style.display = "none";
-        if (allBox) allBox.style.display = "none";
-        if (editorBox) editorBox.style.display = "none";
+        showOtherDays = false;
+        showAllSchedules = false;
+        ttcLocked = true;
       } else if (mode === "other") {
-        if (otherList) otherList.style.display = "grid";
-        if (allBox) allBox.style.display = "none";
-        if (editorBox) editorBox.style.display = "none";
+        showOtherDays = true;
+        showAllSchedules = false;
+        ttcLocked = true;
       } else if (mode === "all") {
-        if (otherList) otherList.style.display = "none";
-        if (allBox) allBox.style.display = "grid";
-        if (editorBox) editorBox.style.display = "none";
+        showOtherDays = false;
+        showAllSchedules = true;
+        ttcLocked = true;
       } else if (mode === "edit") {
-        document.getElementById("ttcEditToggleBtn")?.click();
+        showOtherDays = false;
+        showAllSchedules = false;
+        ttcLocked = false;
       }
+      renderTtcSchedule();
     });
   });
 
