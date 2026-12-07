@@ -125,7 +125,7 @@
               <p class="hero-desc">Materi kuliah Teknik Elektro UNPAM terkurasi simpel &amp; praktis untuk 9 mata kuliah semester ini.</p>
               <div class="hero-cta-group">
                 <button type="button" id="goToCoursesBtn" class="hero-cta-btn">Panduan Web &rsaquo;</button>
-                <button type="button" id="goToQaSlideBtn" class="hero-cta-btn secondary">Tanya Jawab AI &rsaquo;</button>
+                <button type="button" id="goToQaSlideBtn" class="hero-cta-btn secondary" onclick="switchPortalSingleView('tanya-ai')">Tanya AI &rsaquo;</button>
               </div>
             </div>
             <img src="hero-figur.webp" alt="Mahasiswa Teknik Elektro" class="hero-figur-img" />
@@ -209,44 +209,17 @@
           </div>
         </div>
 
-        <!-- Slide 4: Tanya Jawab AI & Pencarian Topik -->
+        <!-- Slide 4: Panduan Navigasi Cepat & Tanya AI -->
         <div class="carousel-slide">
-          <div class="qa-card">
-            <div class="qa-head-row">
-              <div>
-                <h3>Tanya Jawab AI &amp; Riset Topik</h3>
-                <p class="muted-helper">Cari topik luas di Google atau salin prompt terstruktur untuk asisten AI.</p>
-              </div>
-              <button type="button" id="qaBackSlideBtn" class="mini-action">&lsaquo; Kembali</button>
-            </div>
-
-            <div class="qa-controls">
-              <select id="qaCourseFilter">
-                <option value="all">Semua 9 Mata Kuliah</option>
-          <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
-          <option value="Kalkulus Dasar">Kalkulus Dasar</option>
-          <option value="Fisika">Fisika</option>
-          <option value="Aljabar Linear">Aljabar Linear</option>
-          <option value="Kimia">Kimia</option>
-          <option value="Pemrograman Dasar">Pemrograman Dasar</option>
-          <option value="Basic English for International Communication (BEIC)">Basic English for International Communication (BEIC)</option>
-          <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-          <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
-              </select>
-              <div class="qa-input-row">
-                <input type="text" id="qaQuestionInput" placeholder="Ketik topik atau pertanyaan konsep..." />
-                <button type="button" id="qaAskBtn" class="hero-cta-btn">Cari Google</button>
-              </div>
-            </div>
-
-            <div id="qaQuickChips" class="qa-chips"></div>
-
-            <div class="qa-extra-bar">
-              <button type="button" id="copyPromptForAiBtn" class="mini-action">Salin Prompt untuk AI</button>
-            </div>
-
-            <div id="qaAnswerBox" class="qa-answer-box">
-              <div class="qa-placeholder">Pilih chip topik di atas atau ketik kata kunci lalu klik <b>Cari Google</b>.</div>
+          <div class="guide-card">
+            <h3>Panduan Navigasi &amp; Bantuan Belajar</h3>
+            <p class="muted-helper">
+              1. Gunakan <b>Sidebar</b> untuk membuka <b>Riwayat Tontonan</b>, tambah video rekomendasi, atau kelola grup kelas.<br />
+              2. Gunakan <b>Taskbar Bawah</b> untuk berpindah antar <b>Beranda</b>, <b>Topik</b>, <b>Jadwal</b>, <b>Grup</b>, dan <b>Tanya AI</b>.
+            </p>
+            <div class="guide-actions">
+              <button type="button" class="hero-cta-btn" onclick="switchPortalSingleView('tanya-ai')">Buka Tanya AI &rsaquo;</button>
+              <button type="button" id="qaBackSlideBtn" class="hero-cta-btn secondary">Kembali ke Slide 1</button>
             </div>
           </div>
         </div>

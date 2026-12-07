@@ -1847,9 +1847,11 @@ if (guideJumpTopikBtn) {
 
 // Navigasi tombol biru ke Slide 4 (Tanya Jawab AI)
 const goToQaSlideBtn = document.getElementById("goToQaSlideBtn");
-if (goToQaSlideBtn && carouselTrack) {
+if (goToQaSlideBtn) {
   goToQaSlideBtn.addEventListener("click", () => {
-    carouselTrack.scrollTo({ left: 3 * carouselTrack.clientWidth, behavior: "smooth" });
+    if (typeof window.switchPortalSingleView === "function") {
+      window.switchPortalSingleView("tanya-ai");
+    }
   });
 }
 
