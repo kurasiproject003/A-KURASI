@@ -89,6 +89,15 @@ let openPanels = {};
 let focusedTopicId = null;
 let visibleTopicIds = [];
 
+function escapeQaHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function getAllModules() {
   return [...customModules, ...baseModulesData];
 }
@@ -182,10 +191,21 @@ googleLoginBtn.addEventListener("click", async () => {
     return;
   }
   try {
+    provider.setCustomParameters({ prompt: "select_account" });
     await signInWithPopup(auth, provider);
     showToast("Berhasil masuk dengan Google!");
   } catch (err) {
-    showToast("Login dibatalkan atau gagal");
+    console.error("Google Sign-In error:", err);
+    const code = err?.code || "";
+    if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+      showToast("Jendela login Google ditutup sebelum selesai.");
+    } else if (code === "auth/popup-blocked") {
+      showToast("Pop-up login diblokir browser. Izinkan pop-up untuk situs ini.");
+    } else if (code === "auth/unauthorized-domain") {
+      showToast("Domain belum terdaftar di Authorized domains Firebase.");
+    } else {
+      showToast(`Login gagal (${code || "cek browser utama / koneksi"})`);
+    }
   }
 });
 
@@ -2007,14 +2027,7 @@ const COURSE_QUICK_CHIPS = {
   ]
 };
 
-function escapeQaHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+// escapeQaHtml didefinisikan di bagian atas file
 
 function buildGoogleSearchQuery(topicText, courseValue) {
   const cleanTopic = (topicText || "").trim();
@@ -2570,6 +2583,14 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     listEl.scrollTop = listEl.scrollHeight;
   }
 
+  function getTimestampMillisSafe(tsVal) {
+    if (!tsVal) return Date.now();
+    if (typeof tsVal.toMillis === "function") return tsVal.toMillis();
+    if (typeof tsVal.seconds === "number") return tsVal.seconds * 1000;
+    const parsed = Date.parse(tsVal);
+    return Number.isNaN(parsed) ? Date.now() : parsed;
+  }
+
   function listenGroupBroadcasts(groupId) {
     if (unsubBroadcasts) {
       unsubBroadcasts();
@@ -2582,22 +2603,29 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
       return;
     }
 
-    const qMsgs = query(
-      collection(db, "study_groups", groupId, "broadcasts"),
-      orderBy("createdAt", "asc")
-    );
+    const qMsgs = collection(db, "study_groups", groupId, "broadcasts");
 
-    unsubBroadcasts = onSnapshot(qMsgs, snapshot => {
-      const prevLen = activeGroupBroadcasts.length;
-      activeGroupBroadcasts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (!isInitialBroadcastLoad && activeGroupBroadcasts.length > prevLen) {
-        const latest = activeGroupBroadcasts[activeGroupBroadcasts.length - 1];
-        showToast(`Broadcast Kelas (${latest.course || "Info"}): ${latest.text || ""}`);
+    unsubBroadcasts = onSnapshot(qMsgs, { includeMetadataChanges: true }, snapshot => {
+      const prevIds = new Set(activeGroupBroadcasts.map(m => m.id));
+      const items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      items.sort((a, b) => getTimestampMillisSafe(a.createdAt) - getTimestampMillisSafe(b.createdAt));
+      activeGroupBroadcasts = items;
+
+      if (!isInitialBroadcastLoad && activeGroupBroadcasts.length > 0) {
+        const newlyAdded = activeGroupBroadcasts.filter(m => !prevIds.has(m.id));
+        if (newlyAdded.length > 0) {
+          const latest = newlyAdded[newlyAdded.length - 1];
+          showToast(`Broadcast Kelas (${latest.course || "Info"}): ${latest.text || ""}`);
+        }
       }
       isInitialBroadcastLoad = false;
       renderGroupBroadcastMessages();
     }, err => {
-      console.warn("Firestore broadcasts listener warning:", err);
+      console.error("Firestore broadcasts listener error:", err);
+      const listEl = document.getElementById("groupWaMessagesList");
+      if (listEl) {
+        listEl.innerHTML = `<div class="group-wa-empty">Gagal memuat broadcast (${escapeQaHtml(err?.code || "permission-denied")}). Pastikan Firestore Rules sudah dipublikasikan.</div>`;
+      }
     });
   }
 
@@ -2768,8 +2796,13 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
 
     updateGroupBadges(activeGroupTasks.length);
 
-    if (!currentUser || !grp) {
+    if (!currentUser) {
       listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Masuk dengan akun Google dan pilih atau buat grup kelas untuk melihat tugas kelas.</div>`;
+      return;
+    }
+
+    if (!grp) {
+      listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Pilih atau buat grup kelas terlebih dahulu melalui tombol <b>Buat / Gabung Grup</b>.</div>`;
       return;
     }
 
@@ -2815,29 +2848,35 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
       return;
     }
 
-    const qTasks = query(
-      collection(db, "study_groups", groupId, "tasks"),
-      orderBy("createdAt", "desc")
-    );
+    const qTasks = collection(db, "study_groups", groupId, "tasks");
 
-    unsubTasks = onSnapshot(qTasks, snapshot => {
-      const prevTopId = activeGroupTasks[0]?.id;
-      activeGroupTasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    unsubTasks = onSnapshot(qTasks, { includeMetadataChanges: true }, snapshot => {
+      const prevIds = new Set(activeGroupTasks.map(t => t.id));
+      const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      list.sort((a, b) => getTimestampMillisSafe(b.createdAt) - getTimestampMillisSafe(a.createdAt));
+      activeGroupTasks = list;
 
-      if (!isInitialTaskLoad && activeGroupTasks.length > 0 && activeGroupTasks[0].id !== prevTopId) {
-        const newest = activeGroupTasks[0];
-        showToast(`Tugas Baru (${newest.course || "Kelas"}): ${newest.title || ""}`);
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification(`Tugas Baru • ${newest.course || "Grup Kelas"}`, {
-            body: `${newest.title || ""}${newest.deadline ? ` (${newest.deadline})` : ""}`
-          });
+      if (!isInitialTaskLoad && activeGroupTasks.length > 0) {
+        const newlyAdded = activeGroupTasks.filter(t => !prevIds.has(t.id));
+        if (newlyAdded.length > 0) {
+          const newest = newlyAdded[0];
+          showToast(`Tugas Baru (${newest.course || "Kelas"}): ${newest.title || ""}`);
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification(`Tugas Baru • ${newest.course || "Grup Kelas"}`, {
+              body: `${newest.title || ""}${newest.deadline ? ` (${newest.deadline})` : ""}`
+            });
+          }
         }
       }
 
       isInitialTaskLoad = false;
       renderClassTasks();
     }, err => {
-      console.warn("Firestore group tasks listener warning:", err);
+      console.error("Firestore group tasks listener error:", err);
+      const listEl = document.getElementById("classTaskList");
+      if (listEl) {
+        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Gagal memuat tugas kelas (${escapeQaHtml(err?.code || "permission-denied")}). Cek Firestore Rules.</div>`;
+      }
     });
   }
 
@@ -3047,6 +3086,9 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
       const dlEl = document.getElementById("groupWaDeadlineInput");
       if (dlEl) dlEl.value = "";
       document.querySelectorAll("#groupWaTemplateChips .task-cat-chip").forEach(c => c.classList.remove("active"));
+      isGroupWaDrawerOpen = true;
+      syncGroupWaDrawerUI();
+      renderGroupBroadcastMessages();
       showToast("Pesan broadcast terkirim ke seluruh anggota!");
     } catch (err) {
       console.error("Broadcast error:", err);
@@ -3210,7 +3252,10 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
 
   if (typeof auth !== "undefined" && auth) {
     onAuthStateChanged(auth, user => {
+      currentUser = user;
       updateDrawerAuthInfo(user);
+      updateGroupHeaderUI();
+      renderClassTasks();
       listenUserGroups(user ? user.uid : null);
     });
   }
