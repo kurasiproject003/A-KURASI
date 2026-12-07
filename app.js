@@ -26,13 +26,20 @@ import {
 
 // GANTI nilai di bawah ini dengan konfigurasi Web App dari Firebase Console proyek baru Anda (A-KURASIX26)
 // Cara ambil: Firebase Console -> Project Settings -> General -> Your apps (Web) -> SDK setup and configuration
+// Import the functions you need from the SDKs you need
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const FIREBASE_CONFIG = {
-  apiKey: "GANTI_DENGAN_API_KEY_A_KURASIX26",
+  apiKey: "AIzaSyAGPLeRPeH1lwOPPZ-NDd7pbRqRDllzQ9Q",
   authDomain: "a-kurasix26-fbdee.firebaseapp.com",
   projectId: "a-kurasix26-fbdee",
   storageBucket: "a-kurasix26-fbdee.firebasestorage.app",
-  messagingSenderId: "GANTI_DENGAN_SENDER_ID",
-  appId: "GANTI_DENGAN_APP_ID"
+  messagingSenderId: "409457807263",
+  appId: "1:409457807263:web:5bccbaab60dda8701277aa",
+  measurementId: "G-BEV7LCCWS5"
 };
 
 // Video profil portal Kelompok 4
