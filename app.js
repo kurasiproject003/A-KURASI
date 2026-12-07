@@ -981,6 +981,7 @@ function matchesCourseAlias(courseName, q) {
 
 let activeVideoModuleId = null;
 let videoDockedInCard = false;
+let isPvbMinimized = false;
 
 function isMobilePhoneDevice() {
   const ua = navigator.userAgent || "";
@@ -1016,6 +1017,23 @@ const pvbYtLinkEl = document.getElementById("pvbYtLink");
 const pvbVideoSlotEl = document.getElementById("pvbVideoSlot");
 const pvbDockBtn = document.getElementById("pvbDockBtn");
 const pvbCloseBtn = document.getElementById("pvbCloseBtn");
+const pvbMinimizeBtn = document.getElementById("pvbMinimizeBtn");
+
+function syncPvbMinimizeState() {
+  if (!pvbEl) return;
+  const activeBottom = pvbEl.classList.contains("active") && !videoDockedInCard;
+  pvbEl.classList.toggle("pvb-minimized", Boolean(isPvbMinimized && activeBottom));
+  document.body.classList.toggle("pvb-is-minimized", Boolean(isPvbMinimized && activeBottom));
+  if (pvbMinimizeBtn) {
+    pvbMinimizeBtn.textContent = isPvbMinimized ? "Tampilkan" : "Ciutkan";
+  }
+}
+
+pvbMinimizeBtn?.addEventListener("click", e => {
+  e.stopPropagation();
+  isPvbMinimized = !isPvbMinimized;
+  syncPvbMinimizeState();
+});
 
 function ensureVideoIframe(ytId, title) {
   let iframe = pvbVideoSlotEl.querySelector("iframe") || document.querySelector(`iframe[data-yt-id="${ytId}"]`);
@@ -1066,6 +1084,7 @@ function syncDockedCardPosition(item) {
     pvbEl.classList.add("active");
     document.body.classList.add("has-persistent-video");
   }
+  syncPvbMinimizeState();
 }
 
 function placeVideoPlayer(item) {
@@ -1073,6 +1092,8 @@ function placeVideoPlayer(item) {
     resetAnchoredCardStyle();
     pvbEl.classList.remove("active");
     document.body.classList.remove("has-persistent-video");
+    isPvbMinimized = false;
+    syncPvbMinimizeState();
     pvbVideoSlotEl.innerHTML = "";
     return;
   }
@@ -1094,6 +1115,7 @@ function placeVideoPlayer(item) {
     pvbEl.classList.add("active");
     document.body.classList.add("has-persistent-video");
     pvbDockBtn.textContent = "Pindah ke Kartu";
+    syncPvbMinimizeState();
   }
 }
 
@@ -1121,6 +1143,9 @@ window.addEventListener("resize", () => {
 
 pvbDockBtn.addEventListener("click", () => {
   videoDockedInCard = !videoDockedInCard;
+  if (videoDockedInCard) {
+    isPvbMinimized = false;
+  }
   if (activeVideoModuleId) {
     openPanels[activeVideoModuleId] = videoDockedInCard ? "video" : (openPanels[activeVideoModuleId] || null);
   }
@@ -1130,9 +1155,11 @@ pvbDockBtn.addEventListener("click", () => {
 pvbCloseBtn.addEventListener("click", () => {
   activeVideoModuleId = null;
   videoDockedInCard = false;
+  isPvbMinimized = false;
   resetAnchoredCardStyle();
   pvbEl.classList.remove("active");
   document.body.classList.remove("has-persistent-video");
+  syncPvbMinimizeState();
   pvbVideoSlotEl.innerHTML = "";
   renderCards();
 });
@@ -1493,7 +1520,7 @@ function renderCards() {
   placeVideoPlayer(playingItem);
 }
 
-// Klik tombol "Video" mengunci pemutar di dasar layar; buka tab "Ringkasan" / "Istilah" mempertahankan video tetap aktif
+// Klik tombol "Video" mengunci pemutar di dasar layar; buka tab "Ringkasan" / "Istilah" mempertahankan video tetap aktif & menggulir halus agar terbaca penuh
 window.toggleDrawer = function(id, tabName) {
   const item = getAllModules().find(m => m.id === id);
   if (tabName === "video") {
@@ -1504,6 +1531,7 @@ window.toggleDrawer = function(id, tabName) {
     } else {
       activeVideoModuleId = id;
       videoDockedInCard = false;
+      isPvbMinimized = false;
       if (openPanels[id] === "video") {
         openPanels[id] = null;
       }
@@ -1513,6 +1541,7 @@ window.toggleDrawer = function(id, tabName) {
   }
 
   // Untuk tab "summary" atau "terms": toggle drawer tanpa menutup atau mereset video aktif
+  const willOpen = openPanels[id] !== tabName;
   if (openPanels[id] === tabName) {
     openPanels[id] = null;
   } else {
@@ -1522,6 +1551,20 @@ window.toggleDrawer = function(id, tabName) {
     }
   }
   renderCards();
+
+  if (willOpen) {
+    setTimeout(() => {
+      const cardEl = document.getElementById(`card-${id}`);
+      const openDrawerEl = cardEl?.querySelector(".drawer.open");
+      const targetEl = openDrawerEl || cardEl;
+      if (targetEl) {
+        const rect = targetEl.getBoundingClientRect();
+        const headerOffset = 78;
+        const targetTop = window.scrollY + rect.top - headerOffset;
+        window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+      }
+    }, 60);
+  }
 };
 
 window.copySummary = function(id) {
@@ -2840,7 +2883,7 @@ renderCards();
     const gUrl = `https://www.google.com/search?q=${encodeURIComponent(qStr)}`;
     window.open(gUrl, "_blank", "noopener,noreferrer");
     if (aiViewResult) {
-      aiViewResult.innerHTML = `<div class="qa-result-card"><div class="qa-result-meta"><span>PENCARIAN GOOGLE DIBUKA</span><span>${escapeQaHtml(cVal === "all" ? "Semua Matkul" : cVal)}</span></div><div class="qa-result-title">Kueri: "${escapeQaHtml(qStr)}"</div><div class="qa-result-actions"><a href="${escapeQaHtml(gUrl)}" target="_blank" rel="noopener noreferrer" class="qa-google-link">Buka Hasil di Google</a></div></div>`;
+      aiViewResult.innerHTML = `<div class="qa-result-card"><div class="qa-result-meta"><span>PENCARIAN GOOGLE DIBUKA</span><span>${escapeQaHtml(cVal === "all" ? "Semua Matkul" : cVal)}</span></div><div class="qa-result-title">Kueri: "${escapeQaHtml(qStr)}"</div><div class="qa-result-actions"><a href="${escapeQaHtml(gUrl)}" target="_blank" rel="noopener,noreferrer" class="qa-google-link">Buka Hasil di Google</a></div></div>`;
     }
   }
 

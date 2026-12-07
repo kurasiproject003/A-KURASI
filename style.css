@@ -60,6 +60,23 @@ body {
   transition: background-color 0.25s, color 0.25s;
 }
 
+/* Ruang gulir ekstra saat video mengunci di bawah layar agar Ringkasan & Istilah terbaca seluruhnya */
+body.has-persistent-video {
+  padding-bottom: 290px;
+}
+
+body.has-persistent-video .app-shell {
+  padding-bottom: 180px;
+}
+
+body.has-persistent-video.pvb-is-minimized {
+  padding-bottom: 118px;
+}
+
+body.has-persistent-video.pvb-is-minimized .app-shell {
+  padding-bottom: 64px;
+}
+
 .sv-hidden {
   display: none !important;
 }
@@ -94,7 +111,7 @@ body {
   padding: 12px 14px 36px;
 }
 
-/* Topbar & Tabs */
+/* Topbar & Navigasi Utama */
 .ymusic-topbar {
   background: var(--surface-card);
   border: 1.5px solid var(--border);
@@ -1570,6 +1587,12 @@ body.focus-mode .focus-toolbar {
   gap: 6px;
 }
 
+.persistent-video-bar.pvb-minimized .pvb-video-slot {
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
 html.laptop-desktop-mode .persistent-video-bar:not(.pvb-anchored-card) {
   left: 18px;
   right: auto;
@@ -1619,6 +1642,20 @@ html.laptop-desktop-mode .persistent-video-bar:not(.pvb-anchored-card) .pvb-head
   aspect-ratio: 16 / 9;
   background: #000000;
   border: none;
+  transition: height 0.2s ease;
+}
+
+/* Batasi tinggi player di HP / non-laptop agar Ringkasan & Istilah tetap terbaca luas di atasnya */
+.persistent-video-bar:not(.pvb-anchored-card) .pvb-video-slot {
+  aspect-ratio: auto;
+  height: 170px;
+  max-height: 26vh;
+}
+
+html.laptop-desktop-mode .persistent-video-bar:not(.pvb-anchored-card) .pvb-video-slot {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: none;
 }
 
 .pvb-video-slot iframe,
@@ -2071,6 +2108,14 @@ html.laptop-desktop-mode .pvb-laptop-only-handle {
 
 html.mobile-phone-mode .app-shell {
   padding: 10px 10px 84px;
+}
+
+html.mobile-phone-mode.has-persistent-video .app-shell {
+  padding-bottom: 180px;
+}
+
+html.mobile-phone-mode.has-persistent-video.pvb-is-minimized .app-shell {
+  padding-bottom: 64px;
 }
 
 html.mobile-phone-mode .cards-grid {
