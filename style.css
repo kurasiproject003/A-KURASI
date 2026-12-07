@@ -2134,3 +2134,16 @@ html.mobile-phone-mode .cards-grid {
     align-items: flex-start;
   }
 }
+
+/* === Perbaikan Header & Toggle Bar Pencarian === */
+.ymusic-top-logo {
+  display: none !important;
+}
+
+.search-wrap:not(.is-revealed) {
+  display: none !important;
+}
+
+.search-wrap.is-revealed {
+  display: block;
+}

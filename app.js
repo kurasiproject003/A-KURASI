@@ -2065,6 +2065,29 @@ updateAuthUI();
 updateProgress();
 renderCards();
 
+// State & helper toggle bar pencarian dari tombol Cari di topbar
+let isSearchBarRevealed = false;
+const searchWrapSection = document.querySelector(".search-wrap");
+
+function setSearchBarRevealed(revealed, shouldFocus = false) {
+  isSearchBarRevealed = Boolean(revealed);
+  if (!searchWrapSection) return;
+
+  searchWrapSection.classList.toggle("is-revealed", isSearchBarRevealed);
+  searchWrapSection.classList.toggle("sv-hidden", !isSearchBarRevealed);
+
+  if (isSearchBarRevealed && shouldFocus && searchInput) {
+    setTimeout(() => {
+      searchInput.focus();
+      if (!searchInput.value.trim()) {
+        openSearchDropdown();
+      }
+    }, 80);
+  } else if (!isSearchBarRevealed) {
+    closeSearchDropdown();
+  }
+}
+
 // ============================================================
 // YMUSIC SINGLE-VIEW, DRAWER (A-KURASI v25) & GRUP KELAS SYNC
 // ============================================================
@@ -2191,7 +2214,7 @@ renderCards();
 
     const sectionTanyaAi = document.getElementById("tanyaAiViewSection") || tanyaAiEl;
     setGroupVisible([authBarEl], isBeranda);
-    setGroupVisible([searchWrapEl], isBeranda || isTopik);
+    setGroupVisible([searchWrapEl], isSearchBarRevealed && (isBeranda || isTopik));
     setGroupVisible([carouselEl], isBeranda);
     setGroupVisible([jadwalEl], isJadwal);
     setGroupVisible([grupEl], isGrup);
@@ -2322,11 +2345,8 @@ renderCards();
   });
 
   document.getElementById("topQuickSearchBtn")?.addEventListener("click", () => {
-    switchSingleView("topik");
-    setTimeout(() => {
-      const inp = document.getElementById("searchInput");
-      inp?.focus();
-    }, 120);
+    const nextState = !isSearchBarRevealed;
+    setSearchBarRevealed(nextState, nextState);
   });
 
   document.getElementById("drawerAddVideoBtn")?.addEventListener("click", () => {
