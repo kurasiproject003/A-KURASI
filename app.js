@@ -693,8 +693,9 @@ function renderTomorrowSection() {
   }
 
   if (otherBoxEl) {
-    otherBoxEl.style.display = showOtherDays ? "grid" : "none";
-    if (showOtherDays) {
+    showOtherDays = false;
+    otherBoxEl.style.display = "none";
+    if (false) {
       const otherDays = TTC_ORDERED_DAYS.filter(d => d !== todayHari);
       otherBoxEl.innerHTML = otherDays.map(hari => {
         const courses = Array.isArray(ttcSchedule[hari]) ? ttcSchedule[hari] : [];
