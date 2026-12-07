@@ -2153,3 +2153,28 @@ html.mobile-phone-mode .cards-grid {
   color: #ffffff;
   border-color: var(--accent);
 }
+
+/* Gambar full hero-figur.webp tanpa frame/bingkai di ruang kosong Slide 4 */
+.slide4-figur-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 4px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.slide4-figur-full {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  object-fit: contain;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
