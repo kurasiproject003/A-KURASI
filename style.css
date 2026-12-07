@@ -112,7 +112,6 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
 }
 
 .ymusic-left-brand {
@@ -167,33 +166,6 @@ body {
 .ymusic-top-actions {
   display: flex;
   gap: 6px;
-}
-
-.ymusic-main-tabs {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-
-.ymusic-main-tab {
-  background: transparent;
-  color: var(--text-muted);
-  border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 6px 13px;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.ymusic-main-tab.active {
-  background: var(--accent);
-  color: #ffffff;
 }
 
 .ymusic-subtabs {
@@ -689,6 +661,7 @@ body {
 .muted-helper {
   font-size: 12px;
   color: var(--text-muted);
+  line-height: 1.55;
 }
 
 .hero-video-slot {
@@ -741,33 +714,53 @@ body {
   color: var(--accent-text);
 }
 
-.guide-mascot-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 12px;
+/* Maskot proporsional di Slide 2 & Slide 3 di bawah teks panduan, bersanding dengan bubble */
+.guide-card h3 {
+  font-size: 15.5px;
+  font-weight: 800;
+  margin-bottom: 6px;
 }
 
-.guide-mascot-img {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
+.guide-mascot-stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.guide-mascot-img.guide-mascot-prop {
+  width: clamp(112px, 28vw, 128px);
+  height: clamp(112px, 28vw, 128px);
+  border-radius: 18px;
   object-fit: cover;
   cursor: pointer;
   flex-shrink: 0;
+  border: 1.5px solid var(--border);
+  background: var(--surface-sub);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.guide-mascot-img.guide-mascot-prop:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
 }
 
 .guide-bubble {
-  flex: 1;
+  flex: 1 1 200px;
+  min-width: 0;
   text-align: left;
   background: var(--surface-sub);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 10px 12px;
-  font-size: 12.5px;
-  line-height: 1.5;
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.55;
   cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 }
 
 .guide-actions {
@@ -1269,9 +1262,10 @@ body.focus-mode .focus-toolbar {
 .ttc-all-grid,
 .ttc-editor-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 10px;
-  margin-top: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  min-width: 0;
 }
 
 .other-day-card,
@@ -1279,18 +1273,52 @@ body.focus-mode .focus-toolbar {
 .ttc-editor-day {
   background: var(--surface-sub);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px;
+  border-radius: 14px;
+  padding: 12px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .other-day-title,
 .ttc-day-card-head,
 .ttc-editor-day-title {
   font-weight: 800;
-  font-size: 12.5px;
+  font-size: 13px;
   margin-bottom: 6px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+}
+
+.ttc-editor-day-title {
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.ttc-editor-count {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.ttc-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ttc-editor-empty {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding: 4px 0;
 }
 
 .ttc-today-tag,
@@ -1319,23 +1347,82 @@ body.focus-mode .focus-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11.5px;
-  margin-bottom: 4px;
+  gap: 8px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+  min-width: 0;
+}
+
+.ttc-editor-item-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ttc-editor-del {
   background: transparent;
   color: var(--coral-text);
   border: none;
+  font-weight: 800;
   cursor: pointer;
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.ttc-editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 6px;
+  min-width: 0;
+}
+
+.ttc-editor-select,
+.ttc-editor-input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--text);
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.ttc-editor-add-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.ttc-editor-add-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
 }
 
 .ttc-detail-panel {
-  margin-top: 14px;
+  margin-top: 16px;
   background: var(--surface-sub);
   border: 1.5px solid var(--accent);
   border-radius: 14px;
-  padding: 12px;
+  padding: 14px;
+  min-width: 0;
 }
 
 .ttc-detail-head {
@@ -1386,8 +1473,9 @@ body.focus-mode .focus-toolbar {
 }
 
 .ttc-task-form input {
-  flex: 1;
-  min-width: 150px;
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 100%;
   padding: 7px 10px;
   border-radius: 9px;
   border: 1px solid var(--border);
@@ -1443,18 +1531,20 @@ body.focus-mode .focus-toolbar {
   border-color: var(--mint);
 }
 
-/* Persistent Video Bar */
+/* Persistent Video Bar: mengunci di dasar layar tanpa bingkai kotak tebal pada HP & non-laptop */
 .persistent-video-bar {
   display: none;
   position: fixed;
-  left: 14px;
-  bottom: 70px;
-  width: 340px;
-  max-width: calc(100vw - 28px);
+  left: 0;
+  right: 0;
+  bottom: 58px;
+  width: 100%;
+  max-width: 100%;
   background: var(--surface-card);
-  border: 1.5px solid var(--accent);
-  border-radius: 14px;
-  box-shadow: var(--shadow-card);
+  border: none;
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 0;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.32);
   z-index: 70;
   overflow: hidden;
 }
@@ -1465,18 +1555,33 @@ body.focus-mode .focus-toolbar {
 
 .persistent-video-bar.pvb-anchored-card {
   position: fixed;
-  border-radius: 8px;
+  border: none;
+  border-radius: 0;
   z-index: 65;
 }
 
 .pvb-header {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
   color: #ffffff;
-  padding: 7px 10px;
+  padding: 7px 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 6px;
+}
+
+html.laptop-desktop-mode .persistent-video-bar:not(.pvb-anchored-card) {
+  left: 18px;
+  right: auto;
+  bottom: 72px;
+  width: 420px;
+  max-width: calc(100vw - 24px);
+  border: 1.5px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+html.laptop-desktop-mode .persistent-video-bar:not(.pvb-anchored-card) .pvb-header {
   cursor: move;
 }
 
@@ -1513,6 +1618,7 @@ body.focus-mode .focus-toolbar {
 .pvb-video-slot {
   aspect-ratio: 16 / 9;
   background: #000000;
+  border: none;
 }
 
 .pvb-video-slot iframe,
@@ -1520,9 +1626,21 @@ body.focus-mode .focus-toolbar {
   width: 100%;
   height: 100%;
   border: 0;
+  display: block;
 }
 
-.pvb-resize-handle {
+/* Sembunyikan Perbesar, Pojok & resize handle pada HP & layar lebar non-laptop */
+.pvb-laptop-only-btn,
+.pvb-laptop-only-handle {
+  display: none !important;
+}
+
+html.laptop-desktop-mode .pvb-laptop-only-btn {
+  display: inline-block !important;
+}
+
+html.laptop-desktop-mode .pvb-laptop-only-handle {
+  display: block !important;
   position: absolute;
   top: 4px;
   right: 4px;
@@ -1670,19 +1788,21 @@ body.focus-mode .focus-toolbar {
   transform: translateX(-50%) translateY(0);
 }
 
-/* Bottom Taskbar */
+/* Bottom Taskbar: Posisi tengah = "Topik" + tombol "+" menggelembung */
 .bottom-taskbar {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 56px;
+  height: 58px;
   background: var(--surface-card);
   border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-around;
   align-items: center;
+  padding: 0 6px;
   z-index: 60;
+  box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.22);
 }
 
 .taskbar-btn {
@@ -1692,14 +1812,72 @@ body.focus-mode .focus-toolbar {
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
-  padding: 6px 10px;
+  padding: 6px 8px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  border-radius: 999px;
+  transition: all 0.2s ease;
 }
 
 .taskbar-btn.active {
   color: var(--accent-text);
+}
+
+.taskbar-center-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-top: -18px;
+}
+
+.taskbar-plus-bubble {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid var(--surface-card);
+  background: linear-gradient(135deg, var(--accent), var(--mint));
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(59, 130, 246, 0.38), 0 3px 8px rgba(0, 0, 0, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.taskbar-plus-bubble:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 11px 22px rgba(59, 130, 246, 0.48), 0 4px 10px rgba(0, 0, 0, 0.28);
+}
+
+.taskbar-plus-bubble:active {
+  transform: scale(0.96);
+}
+
+.taskbar-topik-pill {
+  background: linear-gradient(135deg, var(--accent-soft), rgba(16, 185, 129, 0.16));
+  color: var(--accent-text);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 0 5px 14px rgba(59, 130, 246, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.taskbar-topik-pill.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 7px 18px rgba(37, 99, 235, 0.42);
 }
 
 .ic-tool {
@@ -1886,188 +2064,17 @@ body.focus-mode .focus-toolbar {
   cursor: pointer;
 }
 
-.senin-task-detail-box {
-  background: var(--surface-card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 10px;
-  margin-top: 6px;
-}
-
-.senin-task-detail-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 0;
-  font-size: 12px;
-}
-
-.senin-task-check-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
 .persistent-video-bar.pvb-dragging {
   opacity: 0.92;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
 }
 
 html.mobile-phone-mode .app-shell {
-  padding: 10px 10px 76px;
+  padding: 10px 10px 84px;
 }
 
 html.mobile-phone-mode .cards-grid {
   grid-template-columns: 1fr;
-}
-
-
-/* Professional Schedule & Task Editor Layout */
-.other-days-grid,
-.ttc-all-grid,
-.ttc-editor-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px;
-  margin-top: 14px;
-  min-width: 0;
-}
-
-.other-day-card,
-.ttc-day-card,
-.ttc-editor-day {
-  background: var(--surface-sub);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 12px;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.ttc-editor-day-title {
-  font-weight: 800;
-  font-size: 13px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 6px;
-  border-bottom: 1px dashed var(--border);
-}
-
-.ttc-editor-count {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--accent-text);
-  background: var(--accent-soft);
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.ttc-editor-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.ttc-editor-empty {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  padding: 4px 0;
-}
-
-.ttc-editor-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  background: var(--surface-card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 7px 10px;
-  font-size: 12px;
-  min-width: 0;
-}
-
-.ttc-editor-item-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ttc-editor-del {
-  background: transparent;
-  color: var(--coral-text);
-  border: none;
-  font-weight: 800;
-  cursor: pointer;
-  flex-shrink: 0;
-  padding: 2px 6px;
-  border-radius: 6px;
-}
-
-.ttc-editor-form {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-top: auto;
-  padding-top: 6px;
-  min-width: 0;
-}
-
-.ttc-editor-select,
-.ttc-editor-input {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-card);
-  color: var(--text);
-  font-size: 12px;
-  font-family: inherit;
-}
-
-.ttc-editor-add-btn {
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
-}
-
-.ttc-editor-add-btn:hover {
-  background: var(--accent);
-  color: #ffffff;
-}
-
-.ttc-detail-panel {
-  margin-top: 16px;
-  background: var(--surface-sub);
-  border: 1.5px solid var(--accent);
-  border-radius: 14px;
-  padding: 14px;
-  min-width: 0;
-}
-
-.ttc-task-form input {
-  flex: 1 1 160px;
-  min-width: 0;
-  max-width: 100%;
 }
 
 @media (max-width: 540px) {
@@ -2075,5 +2082,10 @@ html.mobile-phone-mode .cards-grid {
   .ttc-all-grid,
   .ttc-editor-grid {
     grid-template-columns: 1fr;
+  }
+
+  .guide-mascot-stage {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

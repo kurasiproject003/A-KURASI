@@ -225,12 +225,18 @@ if (db) {
 
 // Modal Tambah Video Custom
 const addVideoModal = document.getElementById("addVideoModal");
-document.getElementById("openAddVideoBtn").addEventListener("click", () => {
+function triggerOpenAddVideoModal() {
   if (isFirebaseConfigured && !currentUser) {
     showToast("Silakan Masuk dengan Google dulu!");
     return;
   }
   addVideoModal.classList.add("open");
+}
+
+document.getElementById("openAddVideoBtn").addEventListener("click", triggerOpenAddVideoModal);
+document.getElementById("taskbarAddVideoBtn")?.addEventListener("click", e => {
+  e.stopPropagation();
+  triggerOpenAddVideoModal();
 });
 
 document.getElementById("closeAddVideoBtn").addEventListener("click", () => {
@@ -695,46 +701,6 @@ function renderTomorrowSection() {
   if (otherBoxEl) {
     showOtherDays = false;
     otherBoxEl.style.display = "none";
-    if (false) {
-      const otherDays = TTC_ORDERED_DAYS.filter(d => d !== todayHari);
-      otherBoxEl.innerHTML = otherDays.map(hari => {
-        const courses = Array.isArray(ttcSchedule[hari]) ? ttcSchedule[hari] : [];
-        const besokTag = hari === tomorrowHari ? " (Besok)" : "";
-        return `
-          <div class="other-day-card">
-            <div class="other-day-title">${hari}${besokTag}</div>
-            ${courses.length === 0
-              ? `<div style="font-size:11.5px; color:var(--text-muted);">Kosong</div>`
-              : courses.map(c => {
-                  const allCourseTasks = getCourseTasks(c.course);
-                  const pending = allCourseTasks.filter(t => !t.done).length;
-                  const isSelected = selectedCourseForDetail === c.course && selectedDayForDetail === hari;
-                  const showInlineTasks = hari === "Senin" && allCourseTasks.length > 0;
-                  const safeCourse = c.course.replace(/'/g, "\\'");
-                  const inlineTasksHtml = showInlineTasks ? `
-                    <div class="senin-task-detail-box" onclick="event.stopPropagation()">
-                      ${allCourseTasks.map(t => `
-                        <div class="senin-task-detail-row">
-                          <label class="senin-task-check-label">
-                            <input type="checkbox" ${t.done ? "checked" : ""} onchange="selectedCourseForDetail='${safeCourse}'; toggleTtcTask('${t.id}')" />
-                            <span class="${t.done ? "ttc-task-done" : ""}">${t.text}${t.deadline ? ` <span class="ttc-deadline-red">(${t.deadline})</span>` : ""}</span>
-                          </label>
-                          <button type="button" class="ttc-btn ttc-btn-ghost" style="padding:3px 7px; font-size:10.5px;" onclick="selectedCourseForDetail='${safeCourse}'; deleteTtcTask('${t.id}')">Hapus</button>
-                        </div>
-                      `).join("")}
-                    </div>
-                  ` : "";
-                  return `
-                    <div class="other-day-course-btn ${isSelected ? "selected" : ""}" style="cursor:pointer;" onclick="openCourseTaskDetail('${safeCourse}', '${hari}')">
-                      <strong>${c.course}</strong>${c.jam ? `<br><small style="color:var(--text-muted);">${c.jam}</small>` : ""}${pending > 0 ? `<br><small style="color:var(--accent-text); font-weight:700;">${pending} tugas aktif</small>` : ""}
-                      ${inlineTasksHtml}
-                    </div>
-                  `;
-                }).join("")}
-          </div>
-        `;
-      }).join("");
-    }
   }
 
   if (!ttcLocked) {
@@ -1023,16 +989,26 @@ function isMobilePhoneDevice() {
   return Boolean(isMobileUa || isSmallScreenTouch);
 }
 
-function syncMobilePhoneClass() {
-  if (!document.documentElement) return;
-  if (isMobilePhoneDevice()) {
-    document.documentElement.classList.add("mobile-phone-mode");
-  } else {
-    document.documentElement.classList.remove("mobile-phone-mode");
-  }
+// Mode laptop: min-width 900px dengan pointer non-sentuh/non-HP
+function isLaptopMode() {
+  if (isMobilePhoneDevice()) return false;
+  const wideScreen = window.matchMedia("(min-width: 900px)").matches;
+  const finePointer = window.matchMedia("(any-pointer: fine)").matches;
+  const coarsePointer = window.matchMedia("(any-pointer: coarse)").matches;
+  return Boolean(wideScreen && finePointer && !coarsePointer);
 }
-syncMobilePhoneClass();
-window.addEventListener("resize", syncMobilePhoneClass);
+
+function syncDeviceViewportClasses() {
+  const root = document.documentElement;
+  if (!root) return;
+  const mobile = isMobilePhoneDevice();
+  const laptop = isLaptopMode();
+  root.classList.toggle("mobile-phone-mode", mobile);
+  root.classList.toggle("laptop-desktop-mode", laptop);
+  root.classList.toggle("non-laptop-mode", !laptop);
+}
+syncDeviceViewportClasses();
+window.addEventListener("resize", syncDeviceViewportClasses);
 
 const pvbEl = document.getElementById("persistentVideoBar");
 const pvbTitleEl = document.getElementById("pvbTitle");
@@ -1057,6 +1033,8 @@ function resetAnchoredCardStyle() {
   pvbEl.classList.remove("pvb-anchored-card");
   pvbEl.style.top = "";
   pvbEl.style.left = "";
+  pvbEl.style.right = "";
+  pvbEl.style.bottom = "";
   pvbEl.style.width = "";
   pvbEl.style.height = "";
   pvbEl.style.maxWidth = "";
@@ -1086,9 +1064,7 @@ function syncDockedCardPosition(item) {
   } else {
     resetAnchoredCardStyle();
     pvbEl.classList.add("active");
-    if (!isMobilePhoneDevice()) {
-      document.body.classList.add("has-persistent-video");
-    }
+    document.body.classList.add("has-persistent-video");
   }
 }
 
@@ -1104,7 +1080,7 @@ function placeVideoPlayer(item) {
   pvbTitleEl.textContent = `${item.course} • ${item.title}`;
   pvbYtLinkEl.href = `https://www.youtube.com/watch?v=${item.ytId}`;
 
-  // Pertahankan iframe tetap di pvbVideoSlotEl agar pemutaran video tidak terhenti/reload saat dipindah ke kartu
+  // Pertahankan iframe tetap di pvbVideoSlotEl agar pemutaran tidak terhenti/reload saat tab Ringkasan/Istilah dibuka
   if (iframe.parentElement !== pvbVideoSlotEl) {
     pvbVideoSlotEl.innerHTML = "";
     pvbVideoSlotEl.appendChild(iframe);
@@ -1161,24 +1137,23 @@ pvbCloseBtn.addEventListener("click", () => {
   renderCards();
 });
 
-// Fitur geser (drag) & perbesar/perkecil khusus mode laptop/desktop (>= 768px)
-(function initDesktopFloatingVideoControls() {
+// Kontrol Perbesar, Pojok, drag & resize khusus mode laptop (min-width: 900px dengan pointer non-sentuh/non-HP)
+(function initLaptopFloatingVideoControls() {
   if (!pvbEl) return;
 
-  const isDesktopViewport = () => window.matchMedia("(min-width: 768px)").matches;
   const pvbHeaderEl = pvbEl.querySelector(".pvb-header");
   const pvbActionsEl = pvbEl.querySelector(".pvb-actions");
 
   const sizeBtn = document.createElement("button");
   sizeBtn.type = "button";
-  sizeBtn.className = "weekly-toggle-btn pvb-desktop-only-btn";
+  sizeBtn.className = "weekly-toggle-btn pvb-laptop-only-btn";
   sizeBtn.id = "pvbResizeCycleBtn";
   sizeBtn.title = "Ubah ukuran jendela video (Kecil / Sedang / Besar)";
   sizeBtn.textContent = "Perbesar";
 
   const resetPosBtn = document.createElement("button");
   resetPosBtn.type = "button";
-  resetPosBtn.className = "weekly-toggle-btn pvb-desktop-only-btn";
+  resetPosBtn.className = "weekly-toggle-btn pvb-laptop-only-btn";
   resetPosBtn.id = "pvbResetPosBtn";
   resetPosBtn.title = "Kembalikan ke pojok kiri bawah";
   resetPosBtn.textContent = "Pojok";
@@ -1189,7 +1164,7 @@ pvbCloseBtn.addEventListener("click", () => {
   }
 
   const resizeHandle = document.createElement("div");
-  resizeHandle.className = "pvb-resize-handle pvb-desktop-only-handle";
+  resizeHandle.className = "pvb-resize-handle pvb-laptop-only-handle";
   resizeHandle.title = "Tarik untuk memperbesar atau memperkecil";
   resizeHandle.innerHTML = "&#8599;";
   pvbEl.appendChild(resizeHandle);
@@ -1201,8 +1176,8 @@ pvbCloseBtn.addEventListener("click", () => {
   ];
   let sizeIdx = 0;
 
-  function applyDesktopWidth(pxWidth) {
-    if (!isDesktopViewport()) return;
+  function applyLaptopWidth(pxWidth) {
+    if (!isLaptopMode()) return;
     const maxW = Math.max(260, window.innerWidth - 32);
     const clampedW = Math.min(Math.max(250, pxWidth), maxW);
     pvbEl.style.width = clampedW + "px";
@@ -1213,27 +1188,26 @@ pvbCloseBtn.addEventListener("click", () => {
     pvbEl.style.top = "auto";
     pvbEl.style.right = "auto";
     pvbEl.style.left = "18px";
-    pvbEl.style.bottom = "18px";
-    applyDesktopWidth(SIZE_PRESETS[sizeIdx].width);
+    pvbEl.style.bottom = "72px";
+    applyLaptopWidth(SIZE_PRESETS[sizeIdx].width);
   }
 
   sizeBtn.addEventListener("click", e => {
     e.stopPropagation();
-    if (!isDesktopViewport()) return;
+    if (!isLaptopMode()) return;
     sizeIdx = (sizeIdx + 1) % SIZE_PRESETS.length;
-    applyDesktopWidth(SIZE_PRESETS[sizeIdx].width);
+    applyLaptopWidth(SIZE_PRESETS[sizeIdx].width);
     sizeBtn.textContent = SIZE_PRESETS[(sizeIdx + 1) % SIZE_PRESETS.length].label;
   });
 
   resetPosBtn.addEventListener("click", e => {
     e.stopPropagation();
-    if (!isDesktopViewport()) return;
+    if (!isLaptopMode()) return;
     sizeIdx = 0;
     sizeBtn.textContent = SIZE_PRESETS[1].label;
     resetToBottomLeft();
   });
 
-  // Drag jendela video di mode laptop
   let isDragging = false;
   let dragStartX = 0;
   let dragStartY = 0;
@@ -1241,7 +1215,7 @@ pvbCloseBtn.addEventListener("click", () => {
   let origTop = 0;
 
   pvbHeaderEl?.addEventListener("mousedown", e => {
-    if (!isDesktopViewport()) return;
+    if (!isLaptopMode()) return;
     if (e.target.closest("button, a")) return;
     isDragging = true;
     const rect = pvbEl.getBoundingClientRect();
@@ -1258,15 +1232,14 @@ pvbCloseBtn.addEventListener("click", () => {
     e.preventDefault();
   });
 
-  // Resize bebas via sudut kanan atas di mode laptop
   let isResizing = false;
   let resizeStartX = 0;
   let resizeStartY = 0;
   let origWidth = 420;
-  let origBottom = 18;
+  let origBottom = 72;
 
   resizeHandle.addEventListener("mousedown", e => {
-    if (!isDesktopViewport()) return;
+    if (!isLaptopMode()) return;
     isResizing = true;
     const rect = pvbEl.getBoundingClientRect();
     origWidth = rect.width;
@@ -1285,7 +1258,7 @@ pvbCloseBtn.addEventListener("click", () => {
   });
 
   window.addEventListener("mousemove", e => {
-    if (!isDesktopViewport()) return;
+    if (!isLaptopMode()) return;
     if (isDragging) {
       const dx = e.clientX - dragStartX;
       const dy = e.clientY - dragStartY;
@@ -1300,7 +1273,7 @@ pvbCloseBtn.addEventListener("click", () => {
       const dx = e.clientX - resizeStartX;
       const dy = resizeStartY - e.clientY;
       const delta = Math.max(dx, dy);
-      applyDesktopWidth(origWidth + delta);
+      applyLaptopWidth(origWidth + delta);
     }
   });
 
@@ -1314,7 +1287,7 @@ pvbCloseBtn.addEventListener("click", () => {
   });
 
   window.addEventListener("resize", () => {
-    if (!isDesktopViewport()) {
+    if (!isLaptopMode()) {
       pvbEl.style.width = "";
       pvbEl.style.maxWidth = "";
       pvbEl.style.left = "";
@@ -1520,7 +1493,7 @@ function renderCards() {
   placeVideoPlayer(playingItem);
 }
 
-// Klik tombol "Video" langsung mengunci pemutar di bilah bawah layar
+// Klik tombol "Video" mengunci pemutar di dasar layar; buka tab "Ringkasan" / "Istilah" mempertahankan video tetap aktif
 window.toggleDrawer = function(id, tabName) {
   const item = getAllModules().find(m => m.id === id);
   if (tabName === "video") {
@@ -1539,6 +1512,7 @@ window.toggleDrawer = function(id, tabName) {
     return;
   }
 
+  // Untuk tab "summary" atau "terms": toggle drawer tanpa menutup atau mereset video aktif
   if (openPanels[id] === tabName) {
     openPanels[id] = null;
   } else {
@@ -1845,17 +1819,7 @@ if (guideJumpTopikBtn) {
   });
 }
 
-// Navigasi tombol biru ke Slide 4 (Tanya Jawab AI)
-const goToQaSlideBtn = document.getElementById("goToQaSlideBtn");
-if (goToQaSlideBtn) {
-  goToQaSlideBtn.addEventListener("click", () => {
-    if (typeof window.switchPortalSingleView === "function") {
-      window.switchPortalSingleView("tanya-ai");
-    }
-  });
-}
-
-// Tombol kembali dari Slide 4 (Tanya Jawab AI) ke Slide 1 (Beranda)
+// Tombol kembali dari Slide 4 ke Slide 1 (Beranda)
 const qaBackSlideBtn = document.getElementById("qaBackSlideBtn");
 if (qaBackSlideBtn && carouselTrack) {
   qaBackSlideBtn.addEventListener("click", () => {
@@ -1871,7 +1835,7 @@ document.querySelectorAll(".course-cat-pill").forEach(pill => {
   });
 });
 
-// Pintasan AI Eksternal & Pencarian Google Luas di Slide 4
+// Pintasan AI Eksternal & Pencarian Google Luas
 const qaCourseFilter = document.getElementById("qaCourseFilter");
 const qaQuestionInput = document.getElementById("qaQuestionInput");
 const qaAskBtn = document.getElementById("qaAskBtn");
@@ -2047,16 +2011,17 @@ if (copyWatchProofBtn) {
     showToast(ok ? "Bukti rekap tontonan disalin!" : "Belum ada data tontonan untuk disalin.");
   });
 }
-  document.getElementById("ttcInlineSaveBtn")?.addEventListener("click", () => {
+document.getElementById("ttcInlineSaveBtn")?.addEventListener("click", () => {
   document.getElementById("ttcSaveLockBtn")?.click();
 });
-  document.getElementById("ttcInlineEditBtn")?.addEventListener("click", () => {
+document.getElementById("ttcInlineEditBtn")?.addEventListener("click", () => {
   document.getElementById("ttcEditToggleBtn")?.click();
 });
 renderTomorrowSection();
 updateAuthUI();
 updateProgress();
 renderCards();
+
 // ============================================================
 // YMUSIC SINGLE-VIEW, DRAWER (A-KURASI v25) & GRUP KELAS SYNC
 // ============================================================
@@ -2082,7 +2047,6 @@ renderCards();
   let unsubTasks = null;
   let isInitialTaskLoad = true;
 
-  // Logo fallback helper for user-uploaded "logo A KURASI"
   window.handleDrawerLogoError = function(imgEl) {
     if (!imgEl) return;
     const altList = (imgEl.dataset.altSrcs || "")
@@ -2234,7 +2198,6 @@ renderCards();
   window.switchPortalSingleView = switchSingleView;
   window.getPortalSingleView = () => currentSingleView;
 
-  // Sub-tabs Jadwal (sinkron dengan state tampilan & mode edit)
   document.querySelectorAll("#jadwalSubTabs .ymusic-subtab").forEach(btn => {
     btn.addEventListener("click", () => {
       const mode = btn.dataset.jadwalSub;
@@ -2261,7 +2224,6 @@ renderCards();
     });
   });
 
-  // Sub-tabs Grup Kelas
   document.querySelectorAll("#groupSubTabs .ymusic-subtab").forEach(btn => {
     btn.addEventListener("click", () => {
       const sub = btn.dataset.groupSub;
@@ -2276,7 +2238,6 @@ renderCards();
     });
   });
 
-  // Main Tabs & Taskbar & Drawer wiring
   document.querySelectorAll("#ymusicMainTabs .ymusic-main-tab").forEach(btn => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.svTab;
@@ -2291,6 +2252,7 @@ renderCards();
   });
 
   document.getElementById("bottomTaskbar")?.addEventListener("click", e => {
+    if (e.target.closest("#taskbarAddVideoBtn")) return;
     const btn = e.target.closest(".taskbar-btn");
     if (!btn) return;
     const target = btn.dataset.nav;
@@ -2345,7 +2307,6 @@ renderCards();
     document.getElementById("themeToggleBtn")?.click();
   });
 
-  // Grup Kelas Logic & Sync ("Simpan ke Tugas Matkul Saya")
   function generateGroupCode() {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     let code = "ELK-";
@@ -2638,7 +2599,6 @@ renderCards();
     });
   }
 
-  // Event delegation for Grup Kelas actions
   const groupModal = document.getElementById("groupManageModal");
   const adminTaskModal = document.getElementById("adminTaskModal");
 
@@ -2844,7 +2804,6 @@ renderCards();
     });
   }
 
-
   // Wiring khusus view Tanya AI pada taskbar
   const aiViewCourse = document.getElementById("tanyaAiViewCourseFilter");
   const aiViewInput = document.getElementById("tanyaAiViewQuestionInput");
@@ -2901,7 +2860,7 @@ renderCards();
   });
   renderTanyaAiViewChips(aiViewCourse ? aiViewCourse.value : "all");
 
-    switchSingleView("beranda", { scrollTop: false });
+  switchSingleView("beranda", { scrollTop: false });
   updateGroupHeaderUI();
   renderClassTasks();
 })();

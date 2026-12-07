@@ -39,6 +39,7 @@
         <span>Grup Kelas</span>
         <span id="drawerGroupBadgeText" class="drawer-pill-hint">Info &amp; Tugas Kelas</span>
       </button>
+      <button type="button" class="drawer-nav-item" data-drawer-view="tanya-ai">Tanya AI</button>
       <button type="button" class="drawer-nav-item" data-drawer-view="riwayat">Riwayat Tontonan</button>
     </nav>
 
@@ -67,7 +68,6 @@
           <button type="button" id="themeToggleBtn" class="ymusic-icon-action" title="Ganti Tema"></button>
         </div>
       </div>
-
     </header>
 
     <!-- Auth & Aksi Cepat -->
@@ -125,7 +125,6 @@
               <p class="hero-desc">Materi kuliah Teknik Elektro UNPAM terkurasi simpel &amp; praktis untuk 9 mata kuliah semester ini.</p>
               <div class="hero-cta-group">
                 <button type="button" id="goToCoursesBtn" class="hero-cta-btn">Panduan Web &rsaquo;</button>
-                <button type="button" id="goToQaSlideBtn" class="hero-cta-btn secondary" onclick="switchPortalSingleView('tanya-ai')">Tanya AI &rsaquo;</button>
               </div>
             </div>
             <img src="hero-figur.webp" alt="Mahasiswa Teknik Elektro" class="hero-figur-img" />
@@ -173,19 +172,18 @@
           </div>
         </div>
 
-        <!-- Slide 2: Panduan Portal & Fitur -->
+        <!-- Slide 2: Panduan Portal & Fitur (Maskot 1 di bawah teks panduan, bersanding dengan bubble) -->
         <div class="carousel-slide">
           <div class="guide-card">
-            <div class="guide-mascot-row">
-              <img id="mascotKhusnulImg" src="mascot-1.webp" alt="Maskot 1" class="guide-mascot-img" />
+            <h3>Panduan Kurasi Video &amp; Ringkasan Materi</h3>
+            <p class="muted-helper">
+              1. Pilih mata kuliah lewat kolom pencarian atau menu Topik, lalu putar video pembelajaran sambil membuka tab Ringkasan dan Istilah.<br />
+              2. Pemutar video tetap mengunci di dasar layar saat tab Ringkasan atau Istilah dibuka agar belajar lebih fokus.
+            </p>
+            <div class="guide-mascot-stage">
+              <img id="mascotKhusnulImg" src="mascot-1.webp" alt="Maskot 1" class="guide-mascot-img guide-mascot-prop" />
               <button type="button" id="animeBubbleBtn" class="guide-bubble">
                 Pilih mata kuliah lewat kolom pencarian di atas, lalu pelajari video berdampingan dengan ringkasan konsep dan glosarium istilah.
-              </button>
-            </div>
-            <div class="guide-mascot-row">
-              <img id="mascotStefanusImg" src="mascot-2.webp" alt="Maskot 2" class="guide-mascot-img" />
-              <button type="button" id="stefanusBubbleBtn" class="guide-bubble">
-                Kelola jadwal kuliah mingguan serta daftar tugas tiap mata kuliah dan salin pengingat langsung ke Google Tasks.
               </button>
             </div>
             <div class="guide-actions">
@@ -194,14 +192,20 @@
           </div>
         </div>
 
-        <!-- Slide 3: Panduan Grup & Progres -->
+        <!-- Slide 3: Panduan Jadwal, Tugas & Grup (Maskot 2 di bawah teks panduan, bersanding dengan bubble) -->
         <div class="carousel-slide">
           <div class="guide-card">
-            <h3>Panduan Kolaborasi Grup &amp; Pelacakan Belajar</h3>
+            <h3>Panduan Jadwal Kuliah, Tugas &amp; Grup</h3>
             <p class="muted-helper">
-              1. Admin grup kelas dapat mencatat tugas per mata kuliah, lalu anggota grup dapat menyimpannya langsung ke <b>Tugas Matkul Saya</b>.<br />
-              2. Tandai topik yang sudah dipahami agar progres belajar terpantau otomatis.
+              1. Kelola jadwal kuliah mingguan serta daftar tugas tiap mata kuliah dan salin pengingat langsung ke Google Tasks.<br />
+              2. Admin grup kelas dapat mencatat tugas per mata kuliah, lalu anggota grup dapat menyimpannya langsung ke <b>Tugas Matkul Saya</b>.
             </p>
+            <div class="guide-mascot-stage">
+              <img id="mascotStefanusImg" src="mascot-2.webp" alt="Maskot 2" class="guide-mascot-img guide-mascot-prop" />
+              <button type="button" id="stefanusBubbleBtn" class="guide-bubble">
+                Kelola jadwal kuliah mingguan serta daftar tugas tiap mata kuliah dan salin pengingat langsung ke Google Tasks.
+              </button>
+            </div>
             <div class="guide-actions">
               <button type="button" class="hero-cta-btn" onclick="switchPortalSingleView('grup')">Buka Grup Kelas &rsaquo;</button>
               <button type="button" class="hero-cta-btn secondary" onclick="switchPortalSingleView('jadwal')">Buka Jadwal &amp; Tugas &rsaquo;</button>
@@ -215,7 +219,7 @@
             <h3>Panduan Navigasi &amp; Bantuan Belajar</h3>
             <p class="muted-helper">
               1. Gunakan <b>Sidebar</b> untuk membuka <b>Riwayat Tontonan</b>, tambah video rekomendasi, atau kelola grup kelas.<br />
-              2. Gunakan <b>Taskbar Bawah</b> untuk berpindah antar <b>Beranda</b>, <b>Topik</b>, <b>Jadwal</b>, <b>Grup</b>, dan <b>Tanya AI</b>.
+              2. Gunakan <b>Taskbar Bawah</b> untuk berpindah antar <b>Beranda</b>, <b>Jadwal</b>, <b>Topik</b>, <b>Grup</b>, dan <b>Tanya AI</b>.
             </p>
             <div class="guide-actions">
               <button type="button" class="hero-cta-btn" onclick="switchPortalSingleView('tanya-ai')">Buka Tanya AI &rsaquo;</button>
@@ -254,7 +258,6 @@
       </div>
 
       <div id="ttcTodayItemsContainer" class="today-items-container"></div>
-
 
       <div id="ttcOtherDaysList" class="other-days-grid" style="display:none;"></div>
       <div id="ttcAllScheduleBox" class="ttc-all-grid" style="display:none;"></div>
@@ -327,15 +330,15 @@
     <!-- VIEW TOPIK PEMBELAJARAN (9 MATA KULIAH) -->
     <div id="courseCategoryBar" class="course-cat-bar sv-hidden">
       <button type="button" class="course-cat-pill active" data-cat-course="all">Semua (9 Matkul)</button>
-        <button type="button" class="course-cat-pill" data-cat-course="Dasar Teknik Elektro">Dasar Teknik Elektro</button>
-        <button type="button" class="course-cat-pill" data-cat-course="Kalkulus Dasar">Kalkulus Dasar</button>
-        <button type="button" class="course-cat-pill" data-cat-course="Fisika">Fisika</button>
-        <button type="button" class="course-cat-pill" data-cat-course="Aljabar Linear">Aljabar Linear</button>
-        <button type="button" class="course-cat-pill" data-cat-course="Kimia">Kimia</button>
-        <button type="button" class="course-cat-pill" data-cat-course="Pemrograman Dasar">Pemrograman Dasar</button>
-        <button type="button" class="course-cat-pill" data-cat-course="Basic English for International Communication (BEIC)">Basic English for International Communication</button>
-        <button type="button" class="course-cat-pill" data-cat-course="Bahasa Indonesia">Bahasa Indonesia</button>
-        <button type="button" class="course-cat-pill" data-cat-course="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan</button>
+      <button type="button" class="course-cat-pill" data-cat-course="Dasar Teknik Elektro">Dasar Teknik Elektro</button>
+      <button type="button" class="course-cat-pill" data-cat-course="Kalkulus Dasar">Kalkulus Dasar</button>
+      <button type="button" class="course-cat-pill" data-cat-course="Fisika">Fisika</button>
+      <button type="button" class="course-cat-pill" data-cat-course="Aljabar Linear">Aljabar Linear</button>
+      <button type="button" class="course-cat-pill" data-cat-course="Kimia">Kimia</button>
+      <button type="button" class="course-cat-pill" data-cat-course="Pemrograman Dasar">Pemrograman Dasar</button>
+      <button type="button" class="course-cat-pill" data-cat-course="Basic English for International Communication (BEIC)">Basic English for International Communication</button>
+      <button type="button" class="course-cat-pill" data-cat-course="Bahasa Indonesia">Bahasa Indonesia</button>
+      <button type="button" class="course-cat-pill" data-cat-course="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan</button>
     </div>
 
     <div id="topikSectionHead" class="section-head sv-hidden">
@@ -440,15 +443,15 @@
 
       <label for="vidCourse">Mata Kuliah</label>
       <select id="vidCourse">
-          <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
-          <option value="Kalkulus Dasar">Kalkulus Dasar</option>
-          <option value="Fisika">Fisika</option>
-          <option value="Aljabar Linear">Aljabar Linear</option>
-          <option value="Kimia">Kimia</option>
-          <option value="Pemrograman Dasar">Pemrograman Dasar</option>
-          <option value="Basic English for International Communication (BEIC)">Basic English for International Communication (BEIC)</option>
-          <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-          <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
+        <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
+        <option value="Kalkulus Dasar">Kalkulus Dasar</option>
+        <option value="Fisika">Fisika</option>
+        <option value="Aljabar Linear">Aljabar Linear</option>
+        <option value="Kimia">Kimia</option>
+        <option value="Pemrograman Dasar">Pemrograman Dasar</option>
+        <option value="Basic English for International Communication (BEIC)">Basic English for International Communication (BEIC)</option>
+        <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+        <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
       </select>
 
       <label for="vidWeek">Topik / Pertemuan</label>
@@ -547,15 +550,15 @@
 
       <label for="gtCourse">Mata Kuliah</label>
       <select id="gtCourse">
-          <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
-          <option value="Kalkulus Dasar">Kalkulus Dasar</option>
-          <option value="Fisika">Fisika</option>
-          <option value="Aljabar Linear">Aljabar Linear</option>
-          <option value="Kimia">Kimia</option>
-          <option value="Pemrograman Dasar">Pemrograman Dasar</option>
-          <option value="Basic English for International Communication (BEIC)">Basic English for International Communication (BEIC)</option>
-          <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-          <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
+        <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
+        <option value="Kalkulus Dasar">Kalkulus Dasar</option>
+        <option value="Fisika">Fisika</option>
+        <option value="Aljabar Linear">Aljabar Linear</option>
+        <option value="Kimia">Kimia</option>
+        <option value="Pemrograman Dasar">Pemrograman Dasar</option>
+        <option value="Basic English for International Communication (BEIC)">Basic English for International Communication (BEIC)</option>
+        <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+        <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
       </select>
 
       <label for="gtCategory">Kategori</label>
@@ -584,11 +587,14 @@
     </div>
   </div>
 
-  <!-- Bottom Taskbar -->
-  <nav id="bottomTaskbar" class="bottom-taskbar">
+  <!-- Bottom Taskbar: Posisi tengah = "Topik" + tombol "+" menggelembung -->
+  <nav id="bottomTaskbar" class="bottom-taskbar" aria-label="Navigasi Utama Bawah">
     <button type="button" class="taskbar-btn active" data-nav="beranda"><span>Beranda</span></button>
-    <button type="button" class="taskbar-btn" data-nav="topik"><span>Topik</span></button>
     <button type="button" class="taskbar-btn" data-nav="jadwal"><span>Jadwal</span></button>
+    <div class="taskbar-center-slot">
+      <button type="button" id="taskbarAddVideoBtn" class="taskbar-plus-bubble" title="Tambah Rekomendasi Video" aria-label="Tambah Rekomendasi Video">+</button>
+      <button type="button" class="taskbar-btn taskbar-topik-pill" data-nav="topik"><span>Topik</span></button>
+    </div>
     <button type="button" class="taskbar-btn" data-nav="grup">
       <span>Grup</span><span id="taskbarGroupBadge" class="tab-count-badge" style="display:none;">0</span>
     </button>
