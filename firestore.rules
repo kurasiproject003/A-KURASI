@@ -38,12 +38,20 @@ service cloud.firestore {
                                       && get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid;
       }
 
-      // Subkoleksi Chat Broadcast Realtime (Admin kirim/hapus, semua anggota baca)
+      // Subkoleksi Chat Broadcast Realtime (Admin kirim/hapus, anggota dapat menandai dibaca & respon cepat)
       match /broadcasts/{msgId} {
         allow read: if request.auth != null
                     && request.auth.uid in get(/databases/$(database)/documents/study_groups/$(groupId)).data.members;
-        allow create, update, delete: if request.auth != null
-                                      && get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid;
+        allow create, delete: if request.auth != null
+                              && get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid;
+        allow update: if request.auth != null
+                      && (
+                        get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid
+                        || (
+                          request.auth.uid in get(/databases/$(database)/documents/study_groups/$(groupId)).data.members
+                          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy', 'replies'])
+                        )
+                      );
       }
     }
   }

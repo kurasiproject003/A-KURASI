@@ -2731,8 +2731,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     const schedItems = (ttcSchedule[dayLabel] || []).filter(x => x.course === courseName);
     const jamInfo = schedItems.map(x => x.jam).filter(Boolean).join(", ");
     const taskLines = Array.isArray(activeTasksList) && activeTasksList.length > 0
-      ? activeTasksList.map(t => `${t.text}${t.deadline ? ` (${t.deadline})` : ""}`).join("
-")
+      ? activeTasksList.map(t => `${t.text}${t.deadline ? ` (${t.deadline})` : ""}`).join("\n")
       : `Jadwal kuliah ${dayLabel}${jamInfo ? ` pukul ${jamInfo}` : ""}`;
     const primaryDeadline = (activeTasksList && activeTasksList[0]?.deadline) || "";
 
@@ -2750,8 +2749,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
 
       await addDoc(collection(db, "study_groups", grp.id, "broadcasts"), {
         course: courseName,
-        text: `[Jadwal ${dayLabel}${jamInfo ? ` • ${jamInfo}` : ""}]
-${taskLines}`,
+        text: `[Jadwal ${dayLabel}${jamInfo ? ` • ${jamInfo}` : ""}]\n${taskLines}`,
         deadline: primaryDeadline,
         senderUid: currentUser.uid,
         senderName: currentUser.displayName || "Admin Kelas",
