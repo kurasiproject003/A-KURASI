@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Kurasi Video Pembelajaran - Kelompok 4</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header Atas -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">K4</div>
+      <div>
+        <h1>Kurasi Video Kel. 4</h1>
+        <p class="subtitle">Portal Pembelajaran Teknik Elektro</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="themeToggle" class="icon-btn" title="Ganti Tema (Terang/Gelap)">🌓</button>
+      <button id="authBtn" class="btn-primary">Masuk Google</button>
+    </div>
+  </header>
+
+  <!-- Kontainer Utama -->
+  <main class="container">
+    <!-- VIEW 1: BERANDA -->
+    <section id="view-beranda" class="view active">
+      <!-- Hero Carousel -->
+      <div class="hero-card">
+        <span class="badge">Rekomendasi Minggu Ini</span>
+        <h2 id="heroTitle">Dasar Analisis Rangkaian Listrik & Hukum Kirchhoff</h2>
+        <p id="heroDesc">Kumpulan video terkurasi sesuai silabus semester ini. Klik mulai untuk menonton sambil mencatat.</p>
+        <div class="hero-actions">
+          <button id="heroPlayBtn" class="btn-primary">▶ Putar Sekarang</button>
+          <button class="btn-outline" data-nav="topik">Lihat Semua Topik</button>
+        </div>
+      </div>
+
+      <!-- Filter & Pencarian Cepat -->
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Cari judul video, mata kuliah, atau topik..." />
+      </div>
+
+      <!-- Daftar Video Terkurasi -->
+      <div class="section-header">
+        <h3>Video Pembelajaran Terbaru</h3>
+        <span id="videoCount" class="muted-text">0 video</span>
+      </div>
+      <div id="videoGrid" class="video-grid"></div>
+    </section>
+
+    <!-- VIEW 2: TOPIK PEMBELAJARAN -->
+    <section id="view-topik" class="view">
+      <div class="section-header">
+        <h3>Daftar Topik Mata Kuliah</h3>
+      </div>
+      <div id="topicChips" class="chip-group"></div>
+      <div id="topicVideoGrid" class="video-grid"></div>
+    </section>
+
+    <!-- VIEW 3: TAMBAH VIDEO -->
+    <section id="view-tambah" class="view">
+      <div class="form-card">
+        <h3>Tambah Kurasi Video Baru</h3>
+        <p class="muted-text">Bagikan referensi video YouTube yang relevan untuk kelompok belajar.</p>
+        <form id="addVideoForm">
+          <div class="form-group">
+            <label for="vidTitle">Judul Materi</label>
+            <input type="text" id="vidTitle" required placeholder="Contoh: Pengenalan Integral Tentu - Kalkulus" />
+          </div>
+          <div class="form-group">
+            <label for="vidUrl">Tautan YouTube</label>
+            <input type="url" id="vidUrl" required placeholder="https://www.youtube.com/watch?v=..." />
+          </div>
+          <div class="form-group">
+            <label for="vidTopic">Mata Kuliah / Topik</label>
+            <select id="vidTopic" required>
+              <option value="Kalkulus">Kalkulus</option>
+              <option value="Fisika Dasar">Fisika Dasar</option>
+              <option value="Aljabar Linear">Aljabar Linear</option>
+              <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
+              <option value="Pemrograman Dasar">Pemrograman Dasar</option>
+              <option value="Kimia Dasar">Kimia Dasar</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="vidNotes">Ringkasan Singkat</label>
+            <textarea id="vidNotes" rows="3" placeholder="Poin penting yang dibahas dalam video..."></textarea>
+          </div>
+          <button type="submit" class="btn-primary full-width">Simpan ke Daftar Kurasi</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 4: JADWAL KULIAH -->
+    <section id="view-jadwal" class="view">
+      <div class="section-header">
+        <h3>Jadwal Kuliah & Pengingat</h3>
+      </div>
+      <div id="scheduleList" class="schedule-list"></div>
+    </section>
+
+    <!-- VIEW 5: RIWAYAT TONTONAN -->
+    <section id="view-riwayat" class="view">
+      <div class="section-header">
+        <h3>Riwayat Tontonan</h3>
+        <button id="clearHistoryBtn" class="btn-text">Hapus Riwayat</button>
+      </div>
+      <div id="historyList" class="video-grid"></div>
+    </section>
+  </main>
+
+  <!-- Floating / Docked Mini Video Player -->
+  <div id="floatingPlayer" class="floating-player hidden">
+    <div class="player-header" id="playerDragHandle">
+      <span id="playerTitle" class="player-title">Memutar Video...</span>
+      <div class="player-controls">
+        <button id="dockToggleBtn" title="Kunci/Lepas Pemutar">📌</button>
+        <button id="closePlayerBtn" title="Tutup Pemutar">✕</button>
+      </div>
+    </div>
+    <div class="player-frame-wrap">
+      <iframe id="ytIframe" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- Navigasi Bawah -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-target="beranda">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Beranda</span>
+    </button>
+    <button class="nav-item" data-target="topik">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">Topik</span>
+    </button>
+    <button class="nav-item" data-target="tambah">
+      <span class="nav-icon">➕</span>
+      <span class="nav-label">Tambah</span>
+    </button>
+    <button class="nav-item" data-target="jadwal">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">Jadwal</span>
+    </button>
+    <button class="nav-item" data-target="riwayat">
+      <span class="nav-icon">🕒</span>
+      <span class="nav-label">Riwayat</span>
+    </button>
+  </nav>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
