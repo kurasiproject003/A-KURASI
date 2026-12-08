@@ -209,8 +209,50 @@ googleLoginBtn.addEventListener("click", async () => {
   }
 });
 
+function askConfirmAction({ title = "Konfirmasi Tindakan", message = "Apakah Anda yakin?", confirmText = "Ya, Lanjutkan" }) {
+  return new Promise(resolve => {
+    const modal = document.getElementById("confirmActionModal");
+    const titleEl = document.getElementById("confirmActionTitle");
+    const msgEl = document.getElementById("confirmActionMessage");
+    const okBtn = document.getElementById("proceedConfirmActionBtn");
+    const cancelBtn = document.getElementById("cancelConfirmActionBtn");
+    const closeBtn = document.getElementById("closeConfirmActionModalBtn");
+
+    if (!modal || !okBtn) {
+      resolve(window.confirm(message));
+      return;
+    }
+
+    if (titleEl) titleEl.innerHTML = `<span>&#9888;&#65039;</span> ${String(title).replace(/</g, "&lt;")}`;
+    if (msgEl) msgEl.textContent = message;
+    okBtn.textContent = confirmText;
+    modal.classList.add("open");
+
+    const cleanup = result => {
+      modal.classList.remove("open");
+      okBtn.removeEventListener("click", onOk);
+      cancelBtn?.removeEventListener("click", onCancel);
+      closeBtn?.removeEventListener("click", onCancel);
+      resolve(result);
+    };
+
+    const onOk = () => cleanup(true);
+    const onCancel = () => cleanup(false);
+
+    okBtn.addEventListener("click", onOk);
+    cancelBtn?.addEventListener("click", onCancel);
+    closeBtn?.addEventListener("click", onCancel);
+  });
+}
+
 googleLogoutBtn.addEventListener("click", async () => {
   if (!auth) return;
+  const ok = await askConfirmAction({
+    title: "Keluar dari Akun Google?",
+    message: "Peringatan: Sinkronisasi cloud jadwal, tugas pribadi, dan akses grup kelas akan dijeda sampai Anda masuk kembali.",
+    confirmText: "Ya, Logout"
+  });
+  if (!ok) return;
   await signOut(auth);
   showToast("Keluar dari akun Google");
 });
@@ -351,6 +393,13 @@ document.getElementById("saveCustomVideoBtn").addEventListener("click", async ()
 window.deleteCustomVideo = async function(id) {
   const target = customModules.find(m => m.id === id);
   if (!target) return;
+
+  const ok = await askConfirmAction({
+    title: "Hapus Video Kurasi?",
+    message: `Peringatan: Video "${target.title || "ini"}" akan dihapus dari daftar pembelajaran.`,
+    confirmText: "Ya, Hapus Video"
+  });
+  if (!ok) return;
 
   if (db && target.fsDocId) {
     try {
@@ -781,11 +830,18 @@ window.toggleTtcTask = function(taskId) {
   renderTomorrowSection();
 };
 
-window.deleteTtcTask = function(taskId) {
+window.deleteTtcTask = async function(taskId) {
   if (!selectedCourseForDetail) return;
+  const ok = await askConfirmAction({
+    title: "Hapus Tugas Mata Kuliah?",
+    message: "Peringatan: Tugas pribadi ini akan dihapus permanen dari jadwal mata kuliah Anda.",
+    confirmText: "Ya, Hapus Tugas"
+  });
+  if (!ok) return;
   ttcTasks[selectedCourseForDetail] = getCourseTasks(selectedCourseForDetail).filter(t => t.id !== taskId);
   saveTtcData();
   renderTomorrowSection();
+  showToast("Tugas pribadi dihapus");
 };
 
 window.addTtcDayCourse = function(hari) {
@@ -2515,6 +2571,69 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     }
   }
 
+  async function markGroupItemsAsRead() {
+    const grp = getActiveGroup();
+    if (!db || !currentUser || !grp) return;
+    const uid = currentUser.uid;
+    const readerInfo = {
+      name: currentUser.displayName || currentUser.email?.split("@")[0] || "Anggota",
+      readAt: new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+    };
+
+    for (const msg of activeGroupBroadcasts) {
+      if (!msg.readBy || !msg.readBy[uid]) {
+        updateDoc(doc(db, "study_groups", grp.id, "broadcasts", msg.id), {
+          [`readBy.${uid}`]: readerInfo
+        }).catch(() => {});
+      }
+    }
+
+    for (const t of activeGroupTasks) {
+      if (!t.readBy || !t.readBy[uid]) {
+        updateDoc(doc(db, "study_groups", grp.id, "tasks", t.id), {
+          [`readBy.${uid}`]: readerInfo
+        }).catch(() => {});
+      }
+    }
+  }
+
+  function openReadReceiptModal(titleLabel, readByMap = {}, memberStatusMap = {}) {
+    const modal = document.getElementById("readReceiptModal");
+    const titleEl = document.getElementById("readReceiptTitle");
+    const subEl = document.getElementById("readReceiptSub");
+    const listEl = document.getElementById("readReceiptList");
+    if (!modal || !listEl) return;
+
+    const entries = Object.entries(readByMap || {});
+    if (titleEl) titleEl.innerHTML = "&#128065;&#65039; Riwayat Dibaca &amp; Progres Anggota";
+    if (subEl) subEl.textContent = `${titleLabel} • Total dibaca: ${entries.length} orang`;
+
+    const statusLabels = {
+      done: "Done ✅",
+      belum: "Belum nih",
+      progres: "On progres"
+    };
+
+    if (entries.length === 0) {
+      listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:8px 0;">Belum ada anggota yang membuka pesan/tugas ini.</div>`;
+    } else {
+      listEl.innerHTML = entries.map(([uid, info]) => {
+        const stKey = memberStatusMap?.[uid]?.status || "";
+        const stText = statusLabels[stKey] || "Dibaca";
+        return `
+          <div class="read-receipt-row">
+            <div>
+              <div style="font-weight:800;color:var(--text);">${escapeQaHtml(info.name || "Anggota")}</div>
+              <div style="font-size:11px;color:var(--text-muted);">Dibaca: ${escapeQaHtml(info.readAt || "-")}</div>
+            </div>
+            <span class="read-receipt-badge">${escapeQaHtml(stText)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+    modal.classList.add("open");
+  }
+
   function syncGroupWaDrawerUI() {
     const barEl = document.getElementById("groupBar");
     const drawerBox = document.getElementById("groupWaChatDrawer");
@@ -2532,6 +2651,10 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
         : "Ketuk papan ini untuk membuka ruang chat broadcast kelas";
     }
 
+    if (isGroupWaDrawerOpen) {
+      markGroupItemsAsRead();
+    }
+
     const grp = getActiveGroup();
     const isAdmin = Boolean(currentUser && grp && grp.adminUid === currentUser.uid);
     if (adminComposer) adminComposer.style.display = isAdmin ? "block" : "none";
@@ -2543,7 +2666,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
         memberNote.style.display = "none";
       } else {
         memberNote.style.display = "block";
-        memberNote.textContent = "Mode Anggota: Pesan broadcast dari Admin kelas tampil realtime di sini.";
+        memberNote.textContent = "Mode Anggota: Tandai progres Anda (Done ✅ / Belum nih / On progres) pada kartu di atas.";
       }
     }
   }
@@ -2561,10 +2684,15 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
       return;
     }
     const isAdmin = grp.adminUid === currentUser.uid;
+    const uid = currentUser.uid;
+
     listEl.innerHTML = activeGroupBroadcasts.map(msg => {
       const timeLabel = msg.createdAt?.toDate
         ? msg.createdAt.toDate().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
         : "Baru saja";
+      const myStatus = msg.memberStatus?.[uid]?.status || "";
+      const readCount = Object.keys(msg.readBy || {}).length;
+
       return `
         <div class="group-wa-bubble">
           <div class="group-wa-bubble-head">
@@ -2572,9 +2700,17 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
             <span class="group-wa-time">${escapeQaHtml(timeLabel)}</span>
           </div>
           <div class="group-wa-bubble-text">${escapeQaHtml(msg.text || "").replace(/\n/g, "<br>")}</div>
-          ${msg.deadline ? `<div class="group-wa-deadline">Tenggat: ${escapeQaHtml(msg.deadline)}</div>` : ""}
+          ${msg.deadline ? `<div class="group-wa-deadline">&#9200; Deadline: ${escapeQaHtml(msg.deadline)}</div>` : ""}
+
+          <div class="member-status-bar">
+            <button type="button" class="status-chip-btn ${myStatus === "done" ? "active" : ""}" data-bc-status="done" data-bc-id="${escapeQaHtml(msg.id)}">Done ✅</button>
+            <button type="button" class="status-chip-btn ${myStatus === "belum" ? "active" : ""}" data-bc-status="belum" data-bc-id="${escapeQaHtml(msg.id)}">Belum nih</button>
+            <button type="button" class="status-chip-btn ${myStatus === "progres" ? "active" : ""}" data-bc-status="progres" data-bc-id="${escapeQaHtml(msg.id)}">On progres</button>
+          </div>
+
           <div class="group-wa-bubble-actions">
             <button type="button" class="ct-btn" data-save-broadcast-personal="${escapeQaHtml(msg.id)}">+ Simpan ke Tugas Saya</button>
+            ${isAdmin ? `<button type="button" class="ct-btn read-receipt-btn" data-view-bc-reads="${escapeQaHtml(msg.id)}">&#128065;&#65039; Dibaca (${readCount})</button>` : ""}
             ${isAdmin ? `<button type="button" class="ct-btn del" data-del-broadcast="${escapeQaHtml(msg.id)}">Hapus</button>` : ""}
           </div>
         </div>
@@ -2812,23 +2948,35 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     }
 
     const isAdmin = Boolean(currentUser && grp.adminUid === currentUser.uid);
+    const uid = currentUser.uid;
+    markGroupItemsAsRead();
 
     listEl.innerHTML = activeGroupTasks.map((t, idx) => {
       const alreadySaved = isTaskAlreadySavedToPersonal(t.course || "Dasar Teknik Elektro", t.id);
+      const myStatus = t.memberStatus?.[uid]?.status || "";
+      const readCount = Object.keys(t.readBy || {}).length;
       return `
         <div class="class-task-item ${idx === 0 ? "is-new" : ""}">
           <div class="ct-meta">
             <span>${escapeQaHtml(t.course || "Mata Kuliah")} &bull; ${escapeQaHtml(t.category || "Tugas")}</span>
-            <span>${t.deadline ? `Tenggat: ${escapeQaHtml(t.deadline)}` : "Info Kelas"}</span>
+            ${t.deadline ? `<span class="ct-deadline-red">&#9200; Deadline: ${escapeQaHtml(t.deadline)}</span>` : `<span>Info Kelas</span>`}
           </div>
           <div class="ct-title">${escapeQaHtml(t.title || "")}</div>
           ${t.note ? `<div class="ct-note">${escapeQaHtml(t.note)}</div>` : ""}
+
+          <div class="member-status-bar">
+            <button type="button" class="status-chip-btn ${myStatus === "done" ? "active" : ""}" data-gtask-status="done" data-gtask-id="${escapeQaHtml(t.id)}">Done ✅</button>
+            <button type="button" class="status-chip-btn ${myStatus === "belum" ? "active" : ""}" data-gtask-status="belum" data-gtask-id="${escapeQaHtml(t.id)}">Belum nih</button>
+            <button type="button" class="status-chip-btn ${myStatus === "progres" ? "active" : ""}" data-gtask-status="progres" data-gtask-id="${escapeQaHtml(t.id)}">On progres</button>
+          </div>
+
           <div class="ct-actions">
             <button type="button" class="ct-btn save-personal ${alreadySaved ? "saved" : ""}" data-save-personal-gtask="${escapeQaHtml(t.id)}">
               ${alreadySaved ? "Tersimpan di Tugas Matkul Saya" : "+ Simpan ke Tugas Matkul Saya"}
             </button>
             <button type="button" class="ct-btn" data-copy-gtask="${escapeQaHtml(t.id)}">Salin ke Google Tasks</button>
             <button type="button" class="ct-btn" data-share-gtask="${escapeQaHtml(t.id)}">Share WA</button>
+            ${isAdmin ? `<button type="button" class="ct-btn read-receipt-btn" data-view-gtask-reads="${escapeQaHtml(t.id)}">&#128065;&#65039; Dibaca (${readCount})</button>` : ""}
             ${isAdmin ? `<button type="button" class="ct-btn del" data-del-gtask="${escapeQaHtml(t.id)}">Hapus</button>` : ""}
           </div>
         </div>
@@ -2952,9 +3100,40 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     groupModal?.classList.remove("open");
   });
 
+  document.getElementById("closeReadReceiptModalBtn")?.addEventListener("click", () => {
+    document.getElementById("readReceiptModal")?.classList.remove("open");
+  });
+
   document.getElementById("classTaskList")?.addEventListener("click", async e => {
     const grp = getActiveGroup();
-    if (!grp) return;
+    if (!grp || !currentUser) return;
+
+    const statusBtn = e.target.closest("[data-gtask-status]");
+    if (statusBtn && db) {
+      const taskId = statusBtn.dataset.gtaskId;
+      const statusVal = statusBtn.dataset.gtaskStatus;
+      const uid = currentUser.uid;
+      const userName = currentUser.displayName || currentUser.email?.split("@")[0] || "Anggota";
+      const nowStr = new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      try {
+        await updateDoc(doc(db, "study_groups", grp.id, "tasks", taskId), {
+          [`memberStatus.${uid}`]: { status: statusVal, name: userName, updatedAt: nowStr },
+          [`readBy.${uid}`]: { name: userName, readAt: nowStr }
+        });
+        const labelMap = { done: "Done ✅", belum: "Belum nih", progres: "On progres" };
+        showToast(`Status tugas: ${labelMap[statusVal]}`);
+      } catch (err) {
+        showToast(`Gagal memperbarui status (${err?.code || "cek Firestore Rules"})`);
+      }
+      return;
+    }
+
+    const readBtn = e.target.closest("[data-view-gtask-reads]");
+    if (readBtn) {
+      const task = activeGroupTasks.find(x => x.id === readBtn.dataset.viewGtaskReads);
+      if (task) openReadReceiptModal(`Tugas: ${task.title || task.course}`, task.readBy, task.memberStatus);
+      return;
+    }
 
     const savePersonalBtn = e.target.closest("[data-save-personal-gtask]");
     if (savePersonalBtn) {
@@ -2995,6 +3174,12 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
 
     const delBtn = e.target.closest("[data-del-gtask]");
     if (delBtn && db) {
+      const ok = await askConfirmAction({
+        title: "Hapus Tugas Kelas?",
+        message: "Peringatan: Tugas kelas ini akan dihapus untuk seluruh anggota grup dan tidak dapat dikembalikan.",
+        confirmText: "Ya, Hapus Tugas"
+      });
+      if (!ok) return;
       try {
         await deleteDoc(doc(db, "study_groups", grp.id, "tasks", delBtn.dataset.delGtask));
         showToast("Tugas kelas dihapus");
@@ -3099,7 +3284,34 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
   document.getElementById("groupWaMessagesList")?.addEventListener("click", async e => {
     e.stopPropagation();
     const grp = getActiveGroup();
-    if (!grp) return;
+    if (!grp || !currentUser) return;
+
+    const statusBtn = e.target.closest("[data-bc-status]");
+    if (statusBtn && db) {
+      const msgId = statusBtn.dataset.bcId;
+      const statusVal = statusBtn.dataset.bcStatus;
+      const uid = currentUser.uid;
+      const userName = currentUser.displayName || currentUser.email?.split("@")[0] || "Anggota";
+      const nowStr = new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      try {
+        await updateDoc(doc(db, "study_groups", grp.id, "broadcasts", msgId), {
+          [`memberStatus.${uid}`]: { status: statusVal, name: userName, updatedAt: nowStr },
+          [`readBy.${uid}`]: { name: userName, readAt: nowStr }
+        });
+        const labelMap = { done: "Done ✅", belum: "Belum nih", progres: "On progres" };
+        showToast(`Status diperbarui: ${labelMap[statusVal]}`);
+      } catch (err) {
+        showToast(`Gagal memperbarui status (${err?.code || "cek Firestore Rules"})`);
+      }
+      return;
+    }
+
+    const readBtn = e.target.closest("[data-view-bc-reads]");
+    if (readBtn) {
+      const msg = activeGroupBroadcasts.find(x => x.id === readBtn.dataset.viewBcReads);
+      if (msg) openReadReceiptModal(`Broadcast: ${msg.course || "Info Kelas"}`, msg.readBy, msg.memberStatus);
+      return;
+    }
 
     const saveBtn = e.target.closest("[data-save-broadcast-personal]");
     if (saveBtn) {
@@ -3118,6 +3330,12 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
 
     const delBtn = e.target.closest("[data-del-broadcast]");
     if (delBtn && db) {
+      const ok = await askConfirmAction({
+        title: "Hapus Pesan Broadcast?",
+        message: "Peringatan: Pesan broadcast ini akan dihapus permanen untuk seluruh anggota grup dan tidak dapat dikembalikan.",
+        confirmText: "Ya, Hapus Pesan"
+      });
+      if (!ok) return;
       try {
         await deleteDoc(doc(db, "study_groups", grp.id, "broadcasts", delBtn.dataset.delBroadcast));
         showToast("Pesan broadcast dihapus");
