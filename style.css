@@ -2741,3 +2741,33 @@ body.light-mode .ct-btn.read-receipt-btn {
   background: rgba(0, 229, 255, 0.14);
   color: #38bdf8;
 }
+
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.close-modal {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-sub);
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.close-modal:hover {
+  border-color: var(--coral);
+  color: var(--coral-text);
+}

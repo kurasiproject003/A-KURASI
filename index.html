@@ -721,16 +721,16 @@
     })();
   </script>
   <!-- Modal Popup Peringatan Konfirmasi Hapus / Logout -->
-  <div class="modal" id="confirmActionModal" role="dialog" aria-modal="true" aria-labelledby="confirmActionTitle">
-    <div class="modal-card elektro-modal-card" style="max-width:400px;">
+  <div class="modal-backdrop" id="confirmActionModal" role="dialog" aria-modal="true" aria-labelledby="confirmActionTitle">
+    <div class="modal elektro-modal-card" style="max-width:400px;">
       <div class="modal-head">
         <h3 id="confirmActionTitle" style="display:flex;align-items:center;gap:8px;color:#f87171;">
           <span>&#9888;&#65039;</span> Konfirmasi Tindakan
         </h3>
-        <button type="button" class="close-modal" id="closeConfirmActionModalBtn">&times;</button>
+        <button type="button" class="close-modal" id="closeConfirmActionModalBtn" aria-label="Tutup">&times;</button>
       </div>
-      <p id="confirmActionMessage" class="modal-desc" style="line-height:1.55;margin-bottom:16px;"></p>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <p id="confirmActionMessage" class="modal-desc"></p>
+      <div class="modal-actions">
         <button type="button" class="ct-btn" id="cancelConfirmActionBtn" style="padding:8px 14px;">Batal</button>
         <button type="button" class="ct-btn del-solid" id="proceedConfirmActionBtn" style="padding:8px 16px;">Ya, Lanjutkan</button>
       </div>
@@ -738,11 +738,11 @@
   </div>
 
   <!-- Modal Riwayat Dibaca & Progres Anggota (Khusus Admin) -->
-  <div class="modal" id="readReceiptModal" role="dialog" aria-modal="true" aria-labelledby="readReceiptTitle">
-    <div class="modal-card elektro-modal-card" style="max-width:440px;">
+  <div class="modal-backdrop" id="readReceiptModal" role="dialog" aria-modal="true" aria-labelledby="readReceiptTitle">
+    <div class="modal elektro-modal-card" style="max-width:440px;">
       <div class="modal-head">
         <h3 id="readReceiptTitle">&#128065;&#65039; Riwayat Dibaca &amp; Progres Anggota</h3>
-        <button type="button" class="close-modal" id="closeReadReceiptModalBtn">&times;</button>
+        <button type="button" class="close-modal" id="closeReadReceiptModalBtn" aria-label="Tutup">&times;</button>
       </div>
       <p id="readReceiptSub" class="modal-desc"></p>
       <div id="readReceiptList" class="read-receipt-list"></div>
