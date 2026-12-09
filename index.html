@@ -303,12 +303,20 @@
     <!-- VIEW GRUP KELAS -->
     <section id="groupClassViewSection" class="group-view-section sv-hidden">
       <div class="group-bar group-panel-card" id="groupBar" role="button" tabindex="0" aria-expanded="false" title="Ketuk papan grup untuk membuka ruang pesan broadcast">
-        <button type="button" class="group-gear-btn" id="openGroupModalBtn" title="Kelola / Pengaturan Grup" aria-label="Pengaturan Grup">
-          <svg class="ic-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
+        <div class="group-kebab-wrap" id="groupTopKebabWrap">
+          <button type="button" class="group-gear-btn group-kebab-btn" id="groupTopKebabBtn" title="Menu Opsi Grup" aria-label="Menu Opsi Grup" aria-haspopup="true" aria-expanded="false">
+            <svg class="ic-tool" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="12" r="2.2"></circle>
+              <circle cx="12" cy="12" r="2.2"></circle>
+              <circle cx="19" cy="12" r="2.2"></circle>
+            </svg>
+          </button>
+          <div class="elektro-kebab-menu" id="groupTopKebabMenu" role="menu">
+            <button type="button" class="elektro-kebab-item accent-cyan" id="openAdminTaskModalBtn" role="menuitem" style="display:none;">+ Catat Tugas Kelas</button>
+            <button type="button" class="elektro-kebab-item" id="copyGroupCodeBtn" role="menuitem">&#128279; Salin Kode Grup</button>
+            <button type="button" class="elektro-kebab-item" id="openGroupModalBtn" role="menuitem">&#9881; Kelola / Buat / Gabung Grup</button>
+          </div>
+        </div>
 
         <div class="group-status-info">
           <div class="group-title-row">
@@ -316,13 +324,9 @@
             <span class="role-pill" id="activeGroupRoleBadge" style="display:none;">Anggota</span>
           </div>
           <div class="group-sub-row" id="activeGroupSubLabel">
-            Masuk Google lalu ketuk ikon gear di pojok kanan atas untuk membuat atau gabung grup kelas
+            Masuk Google lalu ketuk titik tiga di pojok kanan atas untuk membuat atau gabung grup kelas
           </div>
           <div class="group-expand-hint" id="groupExpandHint">Ketuk papan ini untuk membuka ruang chat broadcast kelas</div>
-        </div>
-
-        <div class="group-bar-actions">
-          <button type="button" class="btn-group-action primary" id="openAdminTaskModalBtn" style="display:none;">+ Catat Tugas Kelas</button>
         </div>
 
         <!-- Ruang Chat Broadcast ala WhatsApp (Melebar saat papan grup diklik) -->
@@ -374,16 +378,9 @@
         </div>
       </div>
 
-      <div id="groupSubTabs" class="ymusic-subtabs">
-        <button type="button" class="ymusic-subtab active" data-group-sub="tasks">Daftar Tugas</button>
-        <button type="button" class="ymusic-subtab" data-group-sub="manage">Buat / Gabung Grup</button>
-        <button type="button" class="ymusic-subtab" id="groupSubTabAdmin" data-group-sub="create-task" style="display:none;">+ Catat Tugas</button>
-      </div>
-
       <div class="class-tasks-panel" id="classTasksPanel">
         <div class="class-tasks-head">
           <h3>Info &amp; Tugas Grup Kelas <span class="notif-badge" id="classTaskCountBadge">0</span></h3>
-          <button type="button" class="ct-btn" id="copyGroupCodeBtn">Salin Kode Grup</button>
         </div>
         <div class="class-task-list" id="classTaskList"></div>
       </div>

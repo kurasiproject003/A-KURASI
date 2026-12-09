@@ -1233,15 +1233,6 @@ function placeVideoPlayer(item) {
     return;
   }
   const iframe = ensureVideoIframe(item.ytId, item.title);
-  if (window.WatchTracker && typeof window.WatchTracker.recordWatch === "function") {
-    window.WatchTracker.recordWatch({
-      id: item.id,
-      ytId: item.ytId,
-      course: item.course,
-      week: item.week,
-      title: item.title
-    });
-  }
   pvbTitleEl.textContent = `${item.course} • ${item.title}`;
   pvbYtLinkEl.href = `https://www.youtube.com/watch?v=${item.ytId}`;
 
@@ -2614,7 +2605,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     if (!modal || !listEl) return;
 
     const entries = Object.entries(readByMap || {});
-    if (titleEl) titleEl.textContent = "Riwayat Dibaca & Progres Anggota";
+    if (titleEl) titleEl.innerHTML = "&#128065;&#65039; Riwayat Dibaca &amp; Progres Anggota";
     if (subEl) subEl.textContent = `${titleLabel} • Total dibaca: ${entries.length} orang`;
 
     const statusLabels = {
@@ -2711,17 +2702,15 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
           <div class="group-wa-bubble-text">${escapeQaHtml(msg.text || "").replace(/\n/g, "<br>")}</div>
           ${msg.deadline ? `<div class="group-wa-deadline">&#9200; Deadline: ${escapeQaHtml(msg.deadline)}</div>` : ""}
 
-          ${!isAdmin ? `
           <div class="member-status-bar">
-            <button type="button" class="status-chip-btn ${myStatus === "done" ? "active" : ""}" data-status="done" data-bc-status="done" data-bc-id="${escapeQaHtml(msg.id)}">Done ✅</button>
-            <button type="button" class="status-chip-btn ${myStatus === "belum" ? "active" : ""}" data-status="belum" data-bc-status="belum" data-bc-id="${escapeQaHtml(msg.id)}">Belum nih</button>
-            <button type="button" class="status-chip-btn ${myStatus === "progres" ? "active" : ""}" data-status="progres" data-bc-status="progres" data-bc-id="${escapeQaHtml(msg.id)}">On progres</button>
+            <button type="button" class="status-chip-btn ${myStatus === "done" ? "active" : ""}" data-bc-status="done" data-bc-id="${escapeQaHtml(msg.id)}">Done ✅</button>
+            <button type="button" class="status-chip-btn ${myStatus === "belum" ? "active" : ""}" data-bc-status="belum" data-bc-id="${escapeQaHtml(msg.id)}">Belum nih</button>
+            <button type="button" class="status-chip-btn ${myStatus === "progres" ? "active" : ""}" data-bc-status="progres" data-bc-id="${escapeQaHtml(msg.id)}">On progres</button>
           </div>
-          ` : ""}
 
           <div class="group-wa-bubble-actions">
             <button type="button" class="ct-btn" data-save-broadcast-personal="${escapeQaHtml(msg.id)}">+ Simpan ke Tugas Saya</button>
-            ${isAdmin ? `<button type="button" class="ct-btn read-receipt-btn" data-view-bc-reads="${escapeQaHtml(msg.id)}">Dibaca (${readCount})</button>` : ""}
+            ${isAdmin ? `<button type="button" class="ct-btn read-receipt-btn" data-view-bc-reads="${escapeQaHtml(msg.id)}">&#128065;&#65039; Dibaca (${readCount})</button>` : ""}
             ${isAdmin ? `<button type="button" class="ct-btn del" data-del-broadcast="${escapeQaHtml(msg.id)}">Hapus</button>` : ""}
           </div>
         </div>
@@ -2786,7 +2775,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
 
     if (!currentUser) {
       nameLabel.textContent = "Grup Kelas: Mode Tamu";
-      subLabel.textContent = "Masuk dengan akun Google lalu ketuk ikon gear di pojok kanan atas";
+      subLabel.textContent = "Masuk dengan akun Google lalu ketuk titik tiga di pojok kanan atas";
       roleBadge.style.display = "none";
       adminBtn.style.display = "none";
       if (adminSubTab) adminSubTab.style.display = "none";
@@ -2799,7 +2788,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     const grp = getActiveGroup();
     if (!grp) {
       nameLabel.textContent = "Grup Kelas: Belum Memilih Grup";
-      subLabel.textContent = `Kamu tergabung di ${myGroups.length} grup. Ketuk ikon gear di pojok kanan atas untuk memilih/membuat.`;
+      subLabel.textContent = `Kamu tergabung di ${myGroups.length} grup. Ketuk titik tiga di pojok kanan atas untuk memilih/membuat.`;
       roleBadge.style.display = "none";
       adminBtn.style.display = "none";
       if (adminSubTab) adminSubTab.style.display = "none";
@@ -2928,8 +2917,8 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
               Kode: <b>${escapeQaHtml(g.code || "-")}</b> &bull; ${isAdmin ? "Admin" : "Anggota"} (${membersCount} orang)
             </div>
           </div>
-          <button type="button" class="ct-btn" data-select-group="${escapeQaHtml(g.id)}">
-            ${isSelected ? "Aktif" : "Pilih"}
+          <button type="button" class="ct-btn ${isSelected ? "is-active-group" : ""}" data-select-group="${escapeQaHtml(g.id)}">
+            ${isSelected ? "&#10003; Aktif" : "Pilih"}
           </button>
         </div>
       `;
@@ -2967,7 +2956,30 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
       const myStatus = t.memberStatus?.[uid]?.status || "";
       const readCount = Object.keys(t.readBy || {}).length;
       return `
-        <div class="class-task-item ${idx === 0 ? "is-new" : ""}">
+        <div class="class-task-item class-task-plain ${idx === 0 ? "is-new" : ""}">
+          <div class="task-item-kebab-wrap">
+            <button type="button" class="task-item-kebab-btn" data-toggle-task-kebab="${escapeQaHtml(t.id)}" title="Opsi Tugas" aria-label="Opsi Tugas">
+              <svg class="ic-tool" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="5" cy="12" r="2.2"></circle>
+                <circle cx="12" cy="12" r="2.2"></circle>
+                <circle cx="19" cy="12" r="2.2"></circle>
+              </svg>
+            </button>
+            <div class="elektro-kebab-menu task-item-kebab-menu" role="menu">
+              <button type="button" class="elektro-kebab-item ${alreadySaved ? "is-saved" : ""}" data-save-personal-gtask="${escapeQaHtml(t.id)}">
+                ${alreadySaved ? "&#10003; Tersimpan di Tugas Matkul Saya" : "+ Simpan ke Tugas Matkul Saya"}
+              </button>
+              <button type="button" class="elektro-kebab-item" data-copy-gtask="${escapeQaHtml(t.id)}">
+                &#128203; Salin ke Google Tasks
+              </button>
+              <button type="button" class="elektro-kebab-item" data-share-gtask="${escapeQaHtml(t.id)}">
+                &#128172; Share WA
+              </button>
+              ${isAdmin ? `<button type="button" class="elektro-kebab-item accent-cyan" data-view-gtask-reads="${escapeQaHtml(t.id)}">&#128065;&#65039; Dibaca (${readCount})</button>` : ""}
+              ${isAdmin ? `<button type="button" class="elektro-kebab-item danger" data-del-gtask="${escapeQaHtml(t.id)}">&#128465;&#65039; Hapus</button>` : ""}
+            </div>
+          </div>
+
           <div class="ct-meta">
             <span>${escapeQaHtml(t.course || "Mata Kuliah")} &bull; ${escapeQaHtml(t.category || "Tugas")}</span>
             ${t.deadline ? `<span class="ct-deadline-red">&#9200; Deadline: ${escapeQaHtml(t.deadline)}</span>` : `<span>Info Kelas</span>`}
@@ -2975,22 +2987,10 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
           <div class="ct-title">${escapeQaHtml(t.title || "")}</div>
           ${t.note ? `<div class="ct-note">${escapeQaHtml(t.note)}</div>` : ""}
 
-          ${!isAdmin ? `
           <div class="member-status-bar">
             <button type="button" class="status-chip-btn ${myStatus === "done" ? "active" : ""}" data-status="done" data-gtask-status="done" data-gtask-id="${escapeQaHtml(t.id)}">Done ✅</button>
             <button type="button" class="status-chip-btn ${myStatus === "belum" ? "active" : ""}" data-status="belum" data-gtask-status="belum" data-gtask-id="${escapeQaHtml(t.id)}">Belum nih</button>
             <button type="button" class="status-chip-btn ${myStatus === "progres" ? "active" : ""}" data-status="progres" data-gtask-status="progres" data-gtask-id="${escapeQaHtml(t.id)}">On progres</button>
-          </div>
-          ` : ""}
-
-          <div class="ct-actions">
-            <button type="button" class="ct-btn save-personal ${alreadySaved ? "saved" : ""}" data-save-personal-gtask="${escapeQaHtml(t.id)}">
-              ${alreadySaved ? "Tersimpan di Tugas Matkul Saya" : "+ Simpan ke Tugas Matkul Saya"}
-            </button>
-            <button type="button" class="ct-btn" data-copy-gtask="${escapeQaHtml(t.id)}">Salin ke Google Tasks</button>
-            <button type="button" class="ct-btn" data-share-gtask="${escapeQaHtml(t.id)}">Share WA</button>
-            ${isAdmin ? `<button type="button" class="ct-btn read-receipt-btn" data-view-gtask-reads="${escapeQaHtml(t.id)}">Dibaca (${readCount})</button>` : ""}
-            ${isAdmin ? `<button type="button" class="ct-btn del" data-del-gtask="${escapeQaHtml(t.id)}">Hapus</button>` : ""}
           </div>
         </div>
       `;
@@ -3118,6 +3118,20 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
   });
 
   document.getElementById("classTaskList")?.addEventListener("click", async e => {
+    const kebabBtn = e.target.closest("[data-toggle-task-kebab]");
+    if (kebabBtn) {
+      e.stopPropagation();
+      const wrap = kebabBtn.closest(".task-item-kebab-wrap");
+      const wasOpen = wrap?.classList.contains("open");
+      document.querySelectorAll(".group-kebab-wrap.open, .task-item-kebab-wrap.open").forEach(el => el.classList.remove("open"));
+      if (wrap && !wasOpen) wrap.classList.add("open");
+      return;
+    }
+
+    if (e.target.closest(".elektro-kebab-item")) {
+      document.querySelectorAll(".group-kebab-wrap.open, .task-item-kebab-wrap.open").forEach(el => el.classList.remove("open"));
+    }
+
     const grp = getActiveGroup();
     if (!grp || !currentUser) return;
 
@@ -3223,9 +3237,37 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
   });
 
   // Expandable papan grup ala WhatsApp chat
+  const groupTopKebabWrap = document.getElementById("groupTopKebabWrap");
+  const groupTopKebabBtn = document.getElementById("groupTopKebabBtn");
+  groupTopKebabBtn?.addEventListener("click", e => {
+    e.stopPropagation();
+    const wasOpen = groupTopKebabWrap?.classList.contains("open");
+    document.querySelectorAll(".group-kebab-wrap.open, .task-item-kebab-wrap.open").forEach(el => el.classList.remove("open"));
+    if (groupTopKebabWrap && !wasOpen) {
+      groupTopKebabWrap.classList.add("open");
+      groupTopKebabBtn.setAttribute("aria-expanded", "true");
+    } else if (groupTopKebabBtn) {
+      groupTopKebabBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  groupTopKebabWrap?.addEventListener("click", e => {
+    if (e.target.closest(".elektro-kebab-item")) {
+      groupTopKebabWrap.classList.remove("open");
+      groupTopKebabBtn?.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".group-kebab-wrap, .task-item-kebab-wrap")) {
+      document.querySelectorAll(".group-kebab-wrap.open, .task-item-kebab-wrap.open").forEach(el => el.classList.remove("open"));
+      groupTopKebabBtn?.setAttribute("aria-expanded", "false");
+    }
+  });
+
   const groupBarCardEl = document.getElementById("groupBar");
   groupBarCardEl?.addEventListener("click", e => {
-    if (e.target.closest("button, input, textarea, select, a, .group-wa-drawer")) return;
+    if (e.target.closest("button, input, textarea, select, a, .group-wa-drawer, .group-kebab-wrap")) return;
     isGroupWaDrawerOpen = !isGroupWaDrawerOpen;
     syncGroupWaDrawerUI();
     if (isGroupWaDrawerOpen) renderGroupBroadcastMessages();

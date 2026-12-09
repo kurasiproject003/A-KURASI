@@ -543,3 +543,186 @@ body.light-mode .class-tasks-panel .ct-title {
 body.light-mode .class-tasks-panel .ct-note {
   color: #334155;
 }
+
+/* ==========================================================================
+   MENU TITIK TIGA (KEBAB) & ITEM TUGAS TANPA PAPAN KARTU — A KURASI
+   ========================================================================== */
+.group-kebab-wrap,
+.task-item-kebab-wrap {
+  position: relative;
+  z-index: 6;
+}
+
+.group-kebab-wrap {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.group-kebab-wrap .group-gear-btn {
+  position: static;
+}
+
+.group-kebab-wrap .group-gear-btn:hover,
+.group-kebab-wrap.open .group-gear-btn {
+  transform: none;
+  background: rgba(0, 229, 255, 0.16);
+  border-color: #00e5ff;
+  color: #38bdf8;
+}
+
+.task-item-kebab-wrap {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+}
+
+.task-item-kebab-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(15, 23, 42, 0.72);
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.task-item-kebab-btn:hover,
+.task-item-kebab-wrap.open .task-item-kebab-btn {
+  background: rgba(0, 229, 255, 0.16);
+  border-color: #00e5ff;
+  color: #38bdf8;
+}
+
+body.light-mode .task-item-kebab-btn {
+  background: rgba(241, 245, 249, 0.92);
+  border-color: rgba(2, 132, 199, 0.28);
+  color: #1e293b;
+}
+
+.elektro-kebab-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 220px;
+  background: linear-gradient(165deg, #0f1c2e, #0a1320);
+  border: 1px solid rgba(0, 229, 255, 0.42);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 14px 32px rgba(2, 6, 23, 0.72);
+  z-index: 40;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.group-kebab-wrap.open .elektro-kebab-menu,
+.task-item-kebab-wrap.open .elektro-kebab-menu {
+  display: flex;
+}
+
+body.light-mode .elektro-kebab-menu {
+  background: #ffffff;
+  border-color: rgba(2, 132, 199, 0.35);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+
+.elektro-kebab-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: #f1f5f9;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.elektro-kebab-item:hover {
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+}
+
+.elektro-kebab-item.accent-cyan {
+  color: #38bdf8;
+}
+
+.elektro-kebab-item.is-saved {
+  color: #34d399;
+}
+
+.elektro-kebab-item.danger {
+  color: #fb7185;
+}
+
+.elektro-kebab-item.danger:hover {
+  background: rgba(244, 63, 94, 0.15);
+  color: #fda4af;
+}
+
+body.light-mode .elektro-kebab-item {
+  color: #0f172a;
+}
+
+body.light-mode .elektro-kebab-item:hover {
+  background: rgba(2, 132, 199, 0.10);
+  color: #0284c7;
+}
+
+body.light-mode .elektro-kebab-item.accent-cyan {
+  color: #0369a1;
+}
+
+body.light-mode .elektro-kebab-item.is-saved {
+  color: #047857;
+}
+
+body.light-mode .elektro-kebab-item.danger {
+  color: #be123c;
+}
+
+/* Hilangkan papan/kotak pembungkus di dalam "Info & Tugas Grup Kelas" (teks tetap utuh) */
+.class-tasks-panel .class-task-list {
+  gap: 0;
+}
+
+.class-tasks-panel .class-task-item,
+.class-tasks-panel .class-task-item.is-new {
+  background: transparent !important;
+  border: none !important;
+  border-left: none !important;
+  border-radius: 0 !important;
+  border-bottom: 1px dashed rgba(56, 189, 248, 0.24) !important;
+  padding: 12px 38px 14px 2px !important;
+  box-shadow: none !important;
+}
+
+.class-tasks-panel .class-task-item:last-child {
+  border-bottom: none !important;
+  padding-bottom: 4px !important;
+}
+
+.class-tasks-panel .class-task-item::after {
+  display: none !important;
+}
+
+.class-tasks-panel .ct-meta {
+  padding-right: 0;
+}
+
+body.light-mode .class-tasks-panel .class-task-item,
+body.light-mode .class-tasks-panel .class-task-item.is-new {
+  background: transparent !important;
+  border-bottom-color: rgba(2, 132, 199, 0.22) !important;
+  box-shadow: none !important;
+}
