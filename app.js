@@ -2614,7 +2614,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     if (!modal || !listEl) return;
 
     const entries = Object.entries(readByMap || {});
-    if (titleEl) titleEl.innerHTML = "&#128065;&#65039; Riwayat Dibaca &amp; Progres Anggota";
+    if (titleEl) titleEl.textContent = "Riwayat Dibaca & Progres Anggota";
     if (subEl) subEl.textContent = `${titleLabel} • Total dibaca: ${entries.length} orang`;
 
     const statusLabels = {
@@ -2711,15 +2711,17 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
           <div class="group-wa-bubble-text">${escapeQaHtml(msg.text || "").replace(/\n/g, "<br>")}</div>
           ${msg.deadline ? `<div class="group-wa-deadline">&#9200; Deadline: ${escapeQaHtml(msg.deadline)}</div>` : ""}
 
+          ${!isAdmin ? `
           <div class="member-status-bar">
             <button type="button" class="status-chip-btn ${myStatus === "done" ? "active" : ""}" data-status="done" data-bc-status="done" data-bc-id="${escapeQaHtml(msg.id)}">Done ✅</button>
             <button type="button" class="status-chip-btn ${myStatus === "belum" ? "active" : ""}" data-status="belum" data-bc-status="belum" data-bc-id="${escapeQaHtml(msg.id)}">Belum nih</button>
             <button type="button" class="status-chip-btn ${myStatus === "progres" ? "active" : ""}" data-status="progres" data-bc-status="progres" data-bc-id="${escapeQaHtml(msg.id)}">On progres</button>
           </div>
+          ` : ""}
 
           <div class="group-wa-bubble-actions">
             <button type="button" class="ct-btn" data-save-broadcast-personal="${escapeQaHtml(msg.id)}">+ Simpan ke Tugas Saya</button>
-            ${isAdmin ? `<button type="button" class="ct-btn read-receipt-btn" data-view-bc-reads="${escapeQaHtml(msg.id)}">&#128065;&#65039; Dibaca (${readCount})</button>` : ""}
+            ${isAdmin ? `<button type="button" class="ct-btn read-receipt-btn" data-view-bc-reads="${escapeQaHtml(msg.id)}">Dibaca (${readCount})</button>` : ""}
             ${isAdmin ? `<button type="button" class="ct-btn del" data-del-broadcast="${escapeQaHtml(msg.id)}">Hapus</button>` : ""}
           </div>
         </div>
@@ -2973,11 +2975,13 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
           <div class="ct-title">${escapeQaHtml(t.title || "")}</div>
           ${t.note ? `<div class="ct-note">${escapeQaHtml(t.note)}</div>` : ""}
 
+          ${!isAdmin ? `
           <div class="member-status-bar">
             <button type="button" class="status-chip-btn ${myStatus === "done" ? "active" : ""}" data-status="done" data-gtask-status="done" data-gtask-id="${escapeQaHtml(t.id)}">Done ✅</button>
             <button type="button" class="status-chip-btn ${myStatus === "belum" ? "active" : ""}" data-status="belum" data-gtask-status="belum" data-gtask-id="${escapeQaHtml(t.id)}">Belum nih</button>
             <button type="button" class="status-chip-btn ${myStatus === "progres" ? "active" : ""}" data-status="progres" data-gtask-status="progres" data-gtask-id="${escapeQaHtml(t.id)}">On progres</button>
           </div>
+          ` : ""}
 
           <div class="ct-actions">
             <button type="button" class="ct-btn save-personal ${alreadySaved ? "saved" : ""}" data-save-personal-gtask="${escapeQaHtml(t.id)}">
@@ -2985,7 +2989,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
             </button>
             <button type="button" class="ct-btn" data-copy-gtask="${escapeQaHtml(t.id)}">Salin ke Google Tasks</button>
             <button type="button" class="ct-btn" data-share-gtask="${escapeQaHtml(t.id)}">Share WA</button>
-            ${isAdmin ? `<button type="button" class="ct-btn read-receipt-btn" data-view-gtask-reads="${escapeQaHtml(t.id)}">&#128065;&#65039; Dibaca (${readCount})</button>` : ""}
+            ${isAdmin ? `<button type="button" class="ct-btn read-receipt-btn" data-view-gtask-reads="${escapeQaHtml(t.id)}">Dibaca (${readCount})</button>` : ""}
             ${isAdmin ? `<button type="button" class="ct-btn del" data-del-gtask="${escapeQaHtml(t.id)}">Hapus</button>` : ""}
           </div>
         </div>
