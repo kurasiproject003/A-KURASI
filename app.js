@@ -1233,6 +1233,15 @@ function placeVideoPlayer(item) {
     return;
   }
   const iframe = ensureVideoIframe(item.ytId, item.title);
+  if (window.WatchTracker && typeof window.WatchTracker.recordWatch === "function") {
+    window.WatchTracker.recordWatch({
+      id: item.id,
+      ytId: item.ytId,
+      course: item.course,
+      week: item.week,
+      title: item.title
+    });
+  }
   pvbTitleEl.textContent = `${item.course} • ${item.title}`;
   pvbYtLinkEl.href = `https://www.youtube.com/watch?v=${item.ytId}`;
 
@@ -2703,9 +2712,9 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
           ${msg.deadline ? `<div class="group-wa-deadline">&#9200; Deadline: ${escapeQaHtml(msg.deadline)}</div>` : ""}
 
           <div class="member-status-bar">
-            <button type="button" class="status-chip-btn ${myStatus === "done" ? "active" : ""}" data-bc-status="done" data-bc-id="${escapeQaHtml(msg.id)}">Done ✅</button>
-            <button type="button" class="status-chip-btn ${myStatus === "belum" ? "active" : ""}" data-bc-status="belum" data-bc-id="${escapeQaHtml(msg.id)}">Belum nih</button>
-            <button type="button" class="status-chip-btn ${myStatus === "progres" ? "active" : ""}" data-bc-status="progres" data-bc-id="${escapeQaHtml(msg.id)}">On progres</button>
+            <button type="button" class="status-chip-btn ${myStatus === "done" ? "active" : ""}" data-status="done" data-bc-status="done" data-bc-id="${escapeQaHtml(msg.id)}">Done ✅</button>
+            <button type="button" class="status-chip-btn ${myStatus === "belum" ? "active" : ""}" data-status="belum" data-bc-status="belum" data-bc-id="${escapeQaHtml(msg.id)}">Belum nih</button>
+            <button type="button" class="status-chip-btn ${myStatus === "progres" ? "active" : ""}" data-status="progres" data-bc-status="progres" data-bc-id="${escapeQaHtml(msg.id)}">On progres</button>
           </div>
 
           <div class="group-wa-bubble-actions">
@@ -2965,9 +2974,9 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
           ${t.note ? `<div class="ct-note">${escapeQaHtml(t.note)}</div>` : ""}
 
           <div class="member-status-bar">
-            <button type="button" class="status-chip-btn ${myStatus === "done" ? "active" : ""}" data-gtask-status="done" data-gtask-id="${escapeQaHtml(t.id)}">Done ✅</button>
-            <button type="button" class="status-chip-btn ${myStatus === "belum" ? "active" : ""}" data-gtask-status="belum" data-gtask-id="${escapeQaHtml(t.id)}">Belum nih</button>
-            <button type="button" class="status-chip-btn ${myStatus === "progres" ? "active" : ""}" data-gtask-status="progres" data-gtask-id="${escapeQaHtml(t.id)}">On progres</button>
+            <button type="button" class="status-chip-btn ${myStatus === "done" ? "active" : ""}" data-status="done" data-gtask-status="done" data-gtask-id="${escapeQaHtml(t.id)}">Done ✅</button>
+            <button type="button" class="status-chip-btn ${myStatus === "belum" ? "active" : ""}" data-status="belum" data-gtask-status="belum" data-gtask-id="${escapeQaHtml(t.id)}">Belum nih</button>
+            <button type="button" class="status-chip-btn ${myStatus === "progres" ? "active" : ""}" data-status="progres" data-gtask-status="progres" data-gtask-id="${escapeQaHtml(t.id)}">On progres</button>
           </div>
 
           <div class="ct-actions">

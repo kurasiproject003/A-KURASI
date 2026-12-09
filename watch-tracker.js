@@ -1,7 +1,7 @@
 // watch-tracker.js — Pelacak Riwayat Tontonan & Bukti Rekap Belajar (A KURASI)
 (function () {
   const STORAGE_WATCH_KEY = "akurasi_watch_history_v1";
-  const STORAGE_STUDIED_KEY = "kurasi_studied_ids";
+  const STORAGE_STUDIED_KEY = "hcdt_studied_ids";
 
   function loadHistory() {
     try {
