@@ -2771,146 +2771,192 @@ body.light-mode .ct-btn.read-receipt-btn {
   border-color: var(--coral);
   color: var(--coral-text);
 }
-/* =========================================================
-   REFINEMENT MINIMALIS, MODERN & FUTURISTIK — GRUP & TUGAS
-   ========================================================= */
-.group-view-section .ct-btn,
-.group-wa-drawer .ct-btn,
-.group-panel-card .ct-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
-  cursor: pointer;
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  background: rgba(15, 23, 42, 0.72);
-  color: #e2e8f0;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+
+/* ==========================================================================
+   PEMBARUAN UI ELEKTRO & WHATSAPP CHAT BUBBLE — A KURASI
+   ========================================================================== */
+
+/* 1. Perbaikan Tombol/Badge "Aktif" di Modal Kelola Grup (Tidak Putih Polos) */
+#myGroupsList .group-list-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 14px;
+  padding: 10px 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.group-view-section .ct-btn:hover,
-.group-wa-drawer .ct-btn:hover,
-.group-panel-card .ct-btn:hover {
-  transform: translateY(-1px);
+#myGroupsList .group-list-card.selected {
   border-color: #00e5ff;
-  background: rgba(0, 229, 255, 0.14);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(0, 229, 255, 0.18);
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.12), rgba(16, 185, 129, 0.12));
+  box-shadow: 0 4px 14px rgba(0, 229, 255, 0.15);
 }
 
-body.light-mode .group-view-section .ct-btn,
-body.light-mode .group-wa-drawer .ct-btn,
-body.light-mode .group-panel-card .ct-btn {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(2, 132, 199, 0.25);
-  color: #0f172a;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+#myGroupsList .ct-btn,
+#myGroupsList button[data-select-group] {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: rgba(30, 41, 59, 0.92);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  transition: all 0.2s ease;
 }
 
-body.light-mode .group-view-section .ct-btn:hover,
-body.light-mode .group-wa-drawer .ct-btn:hover,
-body.light-mode .group-panel-card .ct-btn:hover {
+#myGroupsList .group-list-card.selected .ct-btn,
+#myGroupsList .group-list-card.selected button[data-select-group],
+#myGroupsList .ct-btn.is-active-group {
+  background: linear-gradient(135deg, #0284c7, #10b981) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(0, 229, 255, 0.7) !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.38);
+}
+
+body.light-mode #myGroupsList .group-list-card {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+body.light-mode #myGroupsList .group-list-card.selected {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.10), rgba(16, 185, 129, 0.10));
   border-color: #0284c7;
-  background: rgba(2, 132, 199, 0.08);
-  color: #0369a1;
 }
 
-.ct-btn.save-personal,
-#quickAddGroupTaskFromCardBtn {
-  background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(14, 165, 233, 0.24));
-  border-color: rgba(0, 229, 255, 0.5);
-  color: #67e8f9;
+body.light-mode #myGroupsList .ct-btn,
+body.light-mode #myGroupsList button[data-select-group] {
+  background: #e2e8f0;
+  color: #1e293b;
+  border-color: #cbd5e1;
 }
 
-body.light-mode .ct-btn.save-personal,
-body.light-mode #quickAddGroupTaskFromCardBtn {
-  background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(14, 165, 233, 0.18));
-  border-color: rgba(2, 132, 199, 0.45);
-  color: #0369a1;
+body.light-mode #myGroupsList .group-list-card.selected .ct-btn,
+body.light-mode #myGroupsList .group-list-card.selected button[data-select-group],
+body.light-mode #myGroupsList .ct-btn.is-active-group {
+  background: linear-gradient(135deg, #0284c7, #059669) !important;
+  color: #ffffff !important;
+  border-color: #0284c7 !important;
 }
 
-.ct-btn.save-personal.saved {
-  background: rgba(16, 185, 129, 0.16);
-  border-color: rgba(16, 185, 129, 0.5);
-  color: #34d399;
+/* 2. Perbaikan Tombol "+ Catat Tugas Kelas" (Tidak Putih Polos) */
+#openAdminTaskModalBtn,
+.group-bar-actions .btn-group-action.primary {
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(135deg, #0284c7 0%, #0d9488 55%, #10b981 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(56, 189, 248, 0.65) !important;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
-body.light-mode .ct-btn.save-personal.saved {
-  color: #047857;
+#openAdminTaskModalBtn:hover,
+.group-bar-actions .btn-group-action.primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 229, 255, 0.42);
 }
 
-.ct-btn.del {
-  border-color: rgba(248, 113, 113, 0.32);
-  background: rgba(239, 68, 68, 0.10);
-  color: #fca5a5;
-}
-
-.ct-btn.del:hover {
-  border-color: #ef4444;
-  background: rgba(239, 68, 68, 0.22);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.2);
-}
-
-body.light-mode .ct-btn.del {
-  border-color: rgba(220, 38, 38, 0.28);
-  background: rgba(239, 68, 68, 0.08);
-  color: #b91c1c;
-}
-
-.class-task-item {
+/* 3. Papan Ruang Broadcast: Gaya Bubble Chat WhatsApp + Motif Grafis Teknik Elektro */
+.group-wa-messages {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px 15px;
+  gap: 12px;
+  max-height: 410px;
+  overflow-y: auto;
+  padding: 14px 12px 14px 16px;
   border-radius: 16px;
+  background-color: #0b141a;
+  background-image:
+    radial-gradient(rgba(0, 229, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(2, 132, 199, 0.06) 0%, rgba(16, 185, 129, 0.05) 100%);
+  background-size: 18px 18px, 100% 100%;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  margin-bottom: 10px;
 }
 
-.class-task-item .ct-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 11.5px;
-  font-weight: 700;
+body.light-mode .group-wa-messages {
+  background-color: #efeae2;
+  background-image:
+    radial-gradient(rgba(2, 132, 199, 0.12) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(241, 245, 249, 0.35));
+  background-size: 18px 18px, 100% 100%;
+  border-color: #cbd5e1;
+}
+
+/* Bubble Chat WhatsApp + Motif Sirkuit Elektro Profesional */
+.group-wa-bubble {
+  position: relative;
+  align-self: flex-start;
+  width: calc(100% - 8px);
+  background: linear-gradient(160deg, #162733 0%, #111f29 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  border-left: 1px solid rgba(56, 189, 248, 0.28) !important;
+  border-radius: 4px 16px 16px 16px !important;
+  padding: 11px 14px 12px;
+  margin-left: 6px;
+  box-shadow: 0 3px 10px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(56, 189, 248, 0.18);
+  overflow: visible;
+}
+
+/* Ekor Bubble Chat ala WhatsApp di sudut kiri atas */
+.group-wa-bubble::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -8px;
+  width: 0;
+  height: 0;
+  border-top: 10px solid #162733;
+  border-left: 9px solid transparent;
+  filter: drop-shadow(-1px 0 0 rgba(56, 189, 248, 0.35));
+}
+
+/* Aksen Node Sirkuit Elektro halus di pojok kanan atas bubble */
+.group-wa-bubble::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 24px;
+  height: 6px;
+  background-image: radial-gradient(circle, rgba(56, 189, 248, 0.45) 2px, transparent 2.5px);
+  background-size: 8px 6px;
+  pointer-events: none;
+}
+
+body.light-mode .group-wa-bubble {
+  background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%) !important;
+  border-color: rgba(2, 132, 199, 0.28) !important;
+  border-left-color: rgba(2, 132, 199, 0.28) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+body.light-mode .group-wa-bubble::before {
+  border-top-color: #ffffff;
+  filter: drop-shadow(-1px 0 0 rgba(2, 132, 199, 0.28));
+}
+
+.group-wa-bubble-head {
+  padding-right: 28px;
+}
+
+.group-wa-sender {
   color: #38bdf8;
-}
-
-body.light-mode .class-task-item .ct-meta {
-  color: #0284c7;
-}
-
-.class-task-item .ct-title {
-  font-size: 14.5px;
+  font-family: 'Space Grotesk', sans-serif;
   font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--text);
 }
 
-.class-task-item .ct-note {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--text-sec);
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(148, 163, 184, 0.08);
-}
-
-.class-task-item .ct-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-  padding-top: 6px;
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
+body.light-mode .group-wa-sender {
+  color: #0284c7;
 }
