@@ -1,0 +1,15 @@
+// Tambahkan blok berikut ke dalam Firestore Security Rules di Firebase Console
+// (Sisipkan di dalam match /databases/{database}/documents { ... } tanpa menghapus rules lama)
+
+    // Tabel pencocokan NIM/Username -> authEmail
+    match /login_lookup/{identifier} {
+      allow get: if true;
+      allow create: if request.auth != null && !exists(/databases/$(database)/documents/login_lookup/$(identifier));
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // Profil pengguna hybrid
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }

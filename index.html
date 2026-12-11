@@ -7,6 +7,89 @@
   <link rel="icon" href="logo-ak.webp" type="image/webp" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="group-tugas.css" />
+  <style>
+    /* 1. Hilangkan seluruh ikon (SVG / i) di dalam tombol agar seragam berbasis teks */
+    button svg,
+    button i,
+    .btn svg,
+    .btn i {
+      display: none !important;
+    }
+
+    /* Penyesuaian dimensi tombol eks-ikon agar label teks tampil proporsional */
+    .drawer-close-btn,
+    .ymusic-menu-btn,
+    .clear-btn,
+    .pvb-close-btn,
+    .close-modal,
+    .group-kebab-btn {
+      width: auto !important;
+      min-width: unset !important;
+      height: auto !important;
+      padding: 6px 10px !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      border-radius: 8px !important;
+      line-height: 1.2 !important;
+    }
+
+    .taskbar-plus-bubble {
+      width: auto !important;
+      min-width: 64px !important;
+      padding: 0 12px !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      border-radius: 999px !important;
+    }
+
+    /* 2. Gaya UI Modal Akun Hybrid (NIM/Username + Password + Google Link) */
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      font-size: 12px;
+      color: var(--text-muted, #94a3b8);
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      border-top: 1px dashed var(--border, rgba(148, 163, 184, 0.3));
+    }
+    .auth-full-btn {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 14px !important;
+      font-weight: 600;
+    }
+    .account-status-card {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+      background: rgba(15, 23, 42, 0.25);
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .account-link-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .account-link-badge.linked {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+    .account-link-badge.unlinked {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+  </style>
 </head>
 <body>
   <div id="singleViewLoader" class="single-view-loader"></div>
@@ -23,12 +106,12 @@
         <div class="drawer-brand-title">A KURASI</div>
         <div class="drawer-brand-sub">v25.11.12.26</div>
       </div>
-      <button type="button" id="closeDrawerBtn" class="drawer-close-btn" title="Tutup Menu">&#10005;</button>
+      <button type="button" id="closeDrawerBtn" class="drawer-close-btn" title="Tutup Menu">Tutup</button>
     </div>
 
     <div class="drawer-user-box">
       <div id="drawerUserName" class="drawer-user-name">Mode Tamu</div>
-      <div id="drawerUserSub" class="drawer-user-sub">Masuk Google untuk sinkronisasi &amp; grup kelas</div>
+      <div id="drawerUserSub" class="drawer-user-sub">Masuk akun untuk sinkronisasi &amp; grup kelas</div>
     </div>
 
     <nav class="drawer-nav-list">
@@ -44,7 +127,8 @@
     </nav>
 
     <div class="drawer-extra-actions">
-      <button type="button" id="drawerAddVideoBtn" class="drawer-action-btn">+ Tambah Rekomendasi Video</button>
+      <button type="button" id="drawerAccountBtn" class="drawer-action-btn">Akun &amp; Koneksi Google</button>
+      <button type="button" id="drawerAddVideoBtn" class="drawer-action-btn">Tambah Rekomendasi Video</button>
       <button type="button" id="drawerGroupManageBtn" class="drawer-action-btn">Kelola Grup Kelas</button>
       <button type="button" id="drawerRespondentBtn" class="drawer-action-btn">Uji Responden</button>
       <button type="button" id="drawerThemeBtn" class="drawer-action-btn">Ganti Tema (Gelap / Terang)</button>
@@ -56,8 +140,7 @@
     <header class="ymusic-topbar">
       <div class="ymusic-top-row">
         <div class="ymusic-left-brand">
-          <button type="button" id="openDrawerBtn" class="ymusic-menu-btn" title="Buka Menu">&#9776;</button>
-          <!-- Logo kiri atas disembunyikan sesuai permintaan -->
+          <button type="button" id="openDrawerBtn" class="ymusic-menu-btn" title="Buka Menu">Menu</button>
           <div class="ymusic-title-stack">
             <span class="ymusic-app-name">A KURASI</span>
             <span id="ymusicActivePageTitle" class="ymusic-page-pill">Beranda</span>
@@ -65,7 +148,7 @@
         </div>
         <div class="ymusic-top-actions">
           <button type="button" id="topQuickSearchBtn" class="ymusic-icon-action" title="Cari Topik">Cari</button>
-          <button type="button" id="themeToggleBtn" class="ymusic-icon-action" title="Ganti Tema"></button>
+          <button type="button" id="themeToggleBtn" class="ymusic-icon-action" title="Ganti Tema">Tema</button>
         </div>
       </div>
     </header>
@@ -76,13 +159,14 @@
         <div id="userAvatarBox" class="user-avatar-box"></div>
         <div>
           <div id="userNameLabel" class="user-name-label">Mode Tamu</div>
-          <div id="userSubLabel" class="user-sub-label">Masuk dengan akun Google untuk menambah rekomendasi video</div>
+          <div id="userSubLabel" class="user-sub-label">Masuk NIM / Username atau Google untuk fitur lengkap</div>
         </div>
       </div>
       <div class="auth-actions">
-        <button type="button" id="googleLoginBtn" class="btn-google">Masuk Google</button>
+        <button type="button" id="googleLoginBtn" class="btn-google">Masuk / Daftar</button>
+        <button type="button" id="accountSettingsBtn" class="mini-action" style="display:none;">Pengaturan Akun</button>
         <button type="button" id="googleLogoutBtn" class="btn-logout" style="display:none;">Keluar</button>
-        <button type="button" id="openAddVideoBtn" class="btn-add-video">+ Tambah Video</button>
+        <button type="button" id="openAddVideoBtn" class="btn-add-video">Tambah Video</button>
       </div>
     </section>
 
@@ -90,7 +174,7 @@
     <section class="search-wrap sv-hidden">
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="Cari matkul, topik, istilah, atau pilih 9 matkul..." autocomplete="off" />
-        <button type="button" id="clearBtn" class="clear-btn" style="display:none;" title="Bersihkan">&#10005;</button>
+        <button type="button" id="clearBtn" class="clear-btn" style="display:none;" title="Bersihkan">Hapus</button>
         <button type="button" id="searchSubmitBtn" class="search-submit-btn">Cari</button>
 
         <div id="searchCourseDropdown" class="search-course-dropdown">
@@ -124,7 +208,7 @@
               <h2 class="hero-title">Mulai Petualangan Belajarmu!</h2>
               <p class="hero-desc">Materi kuliah Teknik Elektro UNPAM terkurasi simpel &amp; praktis untuk 9 mata kuliah semester ini.</p>
               <div class="hero-cta-group">
-                <button type="button" id="goToCoursesBtn" class="hero-cta-btn">Panduan Web &rsaquo;</button>
+                <button type="button" id="goToCoursesBtn" class="hero-cta-btn">Panduan Web</button>
               </div>
             </div>
             <img src="hero-figur.webp" alt="Mahasiswa Teknik Elektro" class="hero-figur-img" />
@@ -172,7 +256,7 @@
           </div>
         </div>
 
-        <!-- Slide 2: Panduan Portal & Fitur (Maskot 1 di bawah teks panduan, bersanding dengan bubble) -->
+        <!-- Slide 2: Panduan Portal & Fitur -->
         <div class="carousel-slide">
           <div class="guide-card">
             <h3>Panduan Kurasi Video &amp; Ringkasan Materi</h3>
@@ -187,12 +271,12 @@
               </button>
             </div>
             <div class="guide-actions">
-              <button type="button" id="guideJumpTopikBtn" class="hero-cta-btn">Buka Daftar Topik &rsaquo;</button>
+              <button type="button" id="guideJumpTopikBtn" class="hero-cta-btn">Buka Daftar Topik</button>
             </div>
           </div>
         </div>
 
-        <!-- Slide 3: Panduan Jadwal, Tugas & Grup (Maskot 2 di bawah teks panduan, bersanding dengan bubble) -->
+        <!-- Slide 3: Panduan Jadwal, Tugas & Grup -->
         <div class="carousel-slide">
           <div class="guide-card">
             <h3>Panduan Jadwal Kuliah, Tugas &amp; Grup</h3>
@@ -207,13 +291,13 @@
               </button>
             </div>
             <div class="guide-actions">
-              <button type="button" class="hero-cta-btn" onclick="switchPortalSingleView('grup')">Buka Grup Kelas &rsaquo;</button>
-              <button type="button" class="hero-cta-btn secondary" onclick="switchPortalSingleView('jadwal')">Buka Jadwal &amp; Tugas &rsaquo;</button>
+              <button type="button" class="hero-cta-btn" onclick="switchPortalSingleView('grup')">Buka Grup Kelas</button>
+              <button type="button" class="hero-cta-btn secondary" onclick="switchPortalSingleView('jadwal')">Buka Jadwal &amp; Tugas</button>
             </div>
           </div>
         </div>
 
-        <!-- Slide 4: Panduan Navigasi Cepat & Tanya AI + Ilustrasi hero-figur.webp full tanpa frame -->
+        <!-- Slide 4: Panduan Navigasi Cepat & Tanya AI -->
         <div class="carousel-slide">
           <div class="guide-card">
             <h3>Panduan Navigasi &amp; Bantuan Belajar</h3>
@@ -222,7 +306,7 @@
               2. Gunakan <b>Taskbar Bawah</b> untuk berpindah antar <b>Beranda</b>, <b>Jadwal</b>, <b>Topik</b>, <b>Grup</b>, dan <b>Tanya AI</b>.
             </p>
             <div class="guide-actions">
-              <button type="button" class="hero-cta-btn" onclick="switchPortalSingleView('tanya-ai')">Buka Tanya AI &rsaquo;</button>
+              <button type="button" class="hero-cta-btn" onclick="switchPortalSingleView('tanya-ai')">Buka Tanya AI</button>
               <button type="button" id="qaBackSlideBtn" class="hero-cta-btn secondary">Kembali ke Slide 1</button>
             </div>
           </div>
@@ -276,18 +360,18 @@
         </div>
 
         <div id="ttcCategoryChips" class="task-cat-chips">
-          <button type="button" class="task-cat-chip" data-prefix="&bull;E-LEARNING ">&bull;E-LEARNING</button>
-          <button type="button" class="task-cat-chip" data-prefix="&bull;CATATAN ">&bull;CATATAN</button>
-          <button type="button" class="task-cat-chip" data-prefix="&bull;SOAL ">&bull;SOAL</button>
-          <button type="button" class="task-cat-chip" data-prefix="&bull;PROJECT ">&bull;PROJECT</button>
-          <button type="button" class="task-cat-chip" data-prefix="&bull;PRESENTASI ">&bull;PRESENTASI</button>
-          <button type="button" class="task-cat-chip" data-prefix="&bull;PRAKTIKUM ">&bull;PRAKTIKUM</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;E-LEARNING ">E-LEARNING</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;CATATAN ">CATATAN</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;SOAL ">SOAL</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;PROJECT ">PROJECT</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;PRESENTASI ">PRESENTASI</button>
+          <button type="button" class="task-cat-chip" data-prefix="&bull;PRAKTIKUM ">PRAKTIKUM</button>
         </div>
 
         <div class="ttc-task-form">
           <input type="text" id="ttcNewTaskInput" placeholder="Tulis tugas baru untuk mata kuliah ini..." />
           <input type="text" id="ttcNewTaskDeadline" placeholder="Tenggat (opsional)" />
-          <button type="button" id="ttcAddTaskBtn" class="hero-cta-btn">+ Tambah Tugas</button>
+          <button type="button" id="ttcAddTaskBtn" class="hero-cta-btn">Tambah Tugas</button>
         </div>
 
         <div id="ttcTaskItemsList" class="ttc-task-list"></div>
@@ -305,16 +389,12 @@
       <div class="group-bar group-panel-card" id="groupBar" role="button" tabindex="0" aria-expanded="false" title="Ketuk papan grup untuk membuka ruang pesan broadcast">
         <div class="group-kebab-wrap" id="groupTopKebabWrap">
           <button type="button" class="group-gear-btn group-kebab-btn" id="groupTopKebabBtn" title="Menu Opsi Grup" aria-label="Menu Opsi Grup" aria-haspopup="true" aria-expanded="false">
-            <svg class="ic-tool" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <circle cx="5" cy="12" r="2.2"></circle>
-              <circle cx="12" cy="12" r="2.2"></circle>
-              <circle cx="19" cy="12" r="2.2"></circle>
-            </svg>
+            Opsi Grup
           </button>
           <div class="elektro-kebab-menu" id="groupTopKebabMenu" role="menu">
-            <button type="button" class="elektro-kebab-item accent-cyan" id="openAdminTaskModalBtn" role="menuitem" style="display:none;">+ Catat Tugas Kelas</button>
-            <button type="button" class="elektro-kebab-item" id="copyGroupCodeBtn" role="menuitem">&#128279; Salin Kode Grup</button>
-            <button type="button" class="elektro-kebab-item" id="openGroupModalBtn" role="menuitem">&#9881; Kelola / Buat / Gabung Grup</button>
+            <button type="button" class="elektro-kebab-item accent-cyan" id="openAdminTaskModalBtn" role="menuitem" style="display:none;">Catat Tugas Kelas</button>
+            <button type="button" class="elektro-kebab-item" id="copyGroupCodeBtn" role="menuitem">Salin Kode Grup</button>
+            <button type="button" class="elektro-kebab-item" id="openGroupModalBtn" role="menuitem">Kelola / Buat / Gabung Grup</button>
           </div>
         </div>
 
@@ -324,12 +404,12 @@
             <span class="role-pill" id="activeGroupRoleBadge" style="display:none;">Anggota</span>
           </div>
           <div class="group-sub-row" id="activeGroupSubLabel">
-            Masuk Google lalu ketuk titik tiga di pojok kanan atas untuk membuat atau gabung grup kelas
+            Masuk akun lalu ketuk Opsi Grup di pojok kanan atas untuk membuat atau gabung grup kelas
           </div>
           <div class="group-expand-hint" id="groupExpandHint">Ketuk papan ini untuk membuka ruang chat broadcast kelas</div>
         </div>
 
-        <!-- Ruang Chat Broadcast ala WhatsApp (Melebar saat papan grup diklik) -->
+        <!-- Ruang Chat Broadcast -->
         <div class="group-wa-drawer" id="groupWaChatDrawer" style="display:none;">
           <div class="group-wa-topbar">
             <div class="group-wa-room-title">Ruang Broadcast &amp; Info Kelas (Realtime)</div>
@@ -344,12 +424,12 @@
           <div class="group-wa-composer" id="groupWaAdminComposer" style="display:none;">
             <div class="group-wa-template-label">Template Kategori Cepat:</div>
             <div class="group-wa-template-chips" id="groupWaTemplateChips">
-              <button type="button" class="task-cat-chip" data-tpl="&bull;E-LEARNING ">&bull;E-LEARNING</button>
-              <button type="button" class="task-cat-chip" data-tpl="&bull;CATATAN ">&bull;CATATAN</button>
-              <button type="button" class="task-cat-chip" data-tpl="&bull;SOAL ">&bull;SOAL</button>
-              <button type="button" class="task-cat-chip" data-tpl="&bull;PROJECT ">&bull;PROJECT</button>
-              <button type="button" class="task-cat-chip" data-tpl="&bull;PRESENTASI ">&bull;PRESENTASI</button>
-              <button type="button" class="task-cat-chip" data-tpl="&bull;PRAKTIKUM ">&bull;PRAKTIKUM</button>
+              <button type="button" class="task-cat-chip" data-tpl="&bull;E-LEARNING ">E-LEARNING</button>
+              <button type="button" class="task-cat-chip" data-tpl="&bull;CATATAN ">CATATAN</button>
+              <button type="button" class="task-cat-chip" data-tpl="&bull;SOAL ">SOAL</button>
+              <button type="button" class="task-cat-chip" data-tpl="&bull;PROJECT ">PROJECT</button>
+              <button type="button" class="task-cat-chip" data-tpl="&bull;PRESENTASI ">PRESENTASI</button>
+              <button type="button" class="task-cat-chip" data-tpl="&bull;PRAKTIKUM ">PRAKTIKUM</button>
             </div>
             <div class="group-wa-input-grid">
               <select id="groupWaCourseSelect" class="ttc-editor-select" aria-label="Pilih Mata Kuliah Broadcast">
@@ -409,10 +489,10 @@
     </div>
 
     <div id="focusToolbar" class="focus-toolbar sv-hidden">
-      <button type="button" id="exitFocusBtn" class="mini-action">&lsaquo; Semua Topik</button>
+      <button type="button" id="exitFocusBtn" class="mini-action">Semua Topik</button>
       <div class="focus-nav-group">
-        <button type="button" id="prevFocusBtn" class="mini-action">&lsaquo; Sebelumnya</button>
-        <button type="button" id="nextFocusBtn" class="mini-action">Berikutnya &rsaquo;</button>
+        <button type="button" id="prevFocusBtn" class="mini-action">Sebelumnya</button>
+        <button type="button" id="nextFocusBtn" class="mini-action">Berikutnya</button>
       </div>
     </div>
 
@@ -429,7 +509,7 @@
           <h3>Tanya Jawab AI &amp; Riset Topik</h3>
           <p class="muted-helper">Cari topik kuliah di Google atau salin prompt terstruktur untuk asisten AI.</p>
         </div>
-        <button type="button" class="mini-action" onclick="switchPortalSingleView('beranda')">&lsaquo; Beranda</button>
+        <button type="button" class="mini-action" onclick="switchPortalSingleView('beranda')">Beranda</button>
       </div>
 
       <div class="qa-controls">
@@ -462,7 +542,7 @@
       </div>
     </section>
 
-    <!-- VIEW RIWAYAT TONTONAN & PROGRES (Khusus Sidebar / Drawer) -->
+    <!-- VIEW RIWAYAT TONTONAN & PROGRES -->
     <section id="watchHistorySection" class="watch-history-section sv-hidden">
       <div class="watch-history-head">
         <div>
@@ -489,10 +569,99 @@
         <button type="button" id="pvbMinimizeBtn" class="weekly-toggle-btn" title="Ciutkan / Tampilkan layar video">Ciutkan</button>
         <a id="pvbYtLink" href="#" target="_blank" rel="noopener noreferrer" class="pvb-yt-link">YouTube</a>
         <button type="button" id="pvbDockBtn" class="weekly-toggle-btn">Pindah ke Kartu</button>
-        <button type="button" id="pvbCloseBtn" class="pvb-close-btn" title="Tutup">&#10005;</button>
+        <button type="button" id="pvbCloseBtn" class="pvb-close-btn" title="Tutup">Tutup</button>
       </div>
     </div>
     <div id="pvbVideoSlot" class="pvb-video-slot"></div>
+  </div>
+
+  <!-- Modal Masuk & Daftar Akun Hybrid (NIM / Username + Password + Google) -->
+  <div id="hybridAuthModal" class="modal-backdrop">
+    <div class="modal" style="max-width:420px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">Akun Portal A KURASI</h3>
+        <button type="button" id="closeHybridAuthModalBtn" class="mini-action">Tutup</button>
+      </div>
+      <p>Gunakan NIM / Username dan Password, atau masuk langsung dengan akun Google yang terhubung.</p>
+
+      <div class="ymusic-subtabs" style="margin-bottom:12px;">
+        <button type="button" class="ymusic-subtab active" data-auth-mode="login">Masuk Akun</button>
+        <button type="button" class="ymusic-subtab" data-auth-mode="register">Daftar Baru</button>
+      </div>
+
+      <!-- Form Login NIM / Username + Password -->
+      <form id="hybridLoginForm">
+        <label for="loginIdentifierInput">NIM atau Username</label>
+        <input type="text" id="loginIdentifierInput" placeholder="Contoh: 261010100279 atau khusnul_adim" autocomplete="username" required />
+
+        <label for="loginPasswordInput">Password</label>
+        <input type="password" id="loginPasswordInput" placeholder="Masukkan password akun" autocomplete="current-password" required />
+
+        <button type="submit" id="submitHybridLoginBtn" class="test-btn auth-full-btn">Masuk dengan NIM / Username</button>
+      </form>
+
+      <!-- Form Registrasi Akun Baru -->
+      <form id="hybridRegisterForm" style="display:none;">
+        <label for="regFullNameInput">Nama Lengkap</label>
+        <input type="text" id="regFullNameInput" placeholder="Contoh: Khusnul Adim" required />
+
+        <label for="regNimInput">NIM (Nomor Induk Mahasiswa)</label>
+        <input type="text" id="regNimInput" placeholder="Contoh: 261010100279" inputmode="numeric" required />
+
+        <label for="regUsernameInput">Username Unik</label>
+        <input type="text" id="regUsernameInput" placeholder="Huruf kecil, angka, titik, atau garis bawah" autocomplete="username" required />
+
+        <label for="regPasswordInput">Buat Password (Min. 6 karakter)</label>
+        <input type="password" id="regPasswordInput" placeholder="Minimal 6 karakter" autocomplete="new-password" required />
+
+        <button type="submit" id="submitHybridRegisterBtn" class="test-btn auth-full-btn">Buat Akun Mahasiswa</button>
+      </form>
+
+      <div class="auth-divider">atau</div>
+
+      <button type="button" id="hybridGoogleSignInBtn" class="mini-action auth-full-btn">Lanjutkan dengan Google</button>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan Akun & Koneksi Google -->
+  <div id="accountSettingsModal" class="modal-backdrop">
+    <div class="modal" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">Pengaturan &amp; Koneksi Akun</h3>
+        <button type="button" id="closeAccountSettingsModalBtn" class="mini-action">Tutup</button>
+      </div>
+      <p>Kelola identitas NIM/Username, password cadangan, dan tautan akun Google.</p>
+
+      <div class="account-status-card" id="accountProfileSummaryBox">
+        <div><strong>Nama:</strong> <span id="accSummaryName">-</span></div>
+        <div><strong>NIM:</strong> <span id="accSummaryNim">-</span></div>
+        <div><strong>Username:</strong> <span id="accSummaryUsername">-</span></div>
+        <div><strong>Email Google:</strong> <span id="accSummaryGoogleEmail">Belum terhubung</span></div>
+        <div><span id="accGoogleLinkStatusBadge" class="account-link-badge unlinked">Google Belum Terhubung</span></div>
+      </div>
+
+      <!-- Tombol Hubungkan / Putuskan Google -->
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button type="button" id="linkGoogleAccountBtn" class="test-btn auth-full-btn">Hubungkan Akun Google</button>
+        <button type="button" id="unlinkGoogleAccountBtn" class="mini-action auth-full-btn" style="display:none;">Putuskan Tautan Google</button>
+      </div>
+
+      <hr style="border:0; border-top:1px dashed var(--border); margin:12px 0;" />
+
+      <!-- Form Lengkapi / Perbarui Identitas NIM, Username & Password -->
+      <form id="completeProfileIdentityForm">
+        <label for="setNimInput">NIM Mahasiswa</label>
+        <input type="text" id="setNimInput" placeholder="Masukkan NIM Anda" required />
+
+        <label for="setUsernameInput">Username</label>
+        <input type="text" id="setUsernameInput" placeholder="Masukkan username unik" required />
+
+        <label for="setNewPasswordInput">Password Login Manual (Wajib jika pertama kali masuk via Google)</label>
+        <input type="password" id="setNewPasswordInput" placeholder="Isi untuk membuat/mengubah password (min. 6 karakter)" />
+
+        <button type="submit" id="saveProfileIdentityBtn" class="hero-cta-btn auth-full-btn">Simpan Identitas &amp; Password</button>
+      </form>
+    </div>
   </div>
 
   <!-- Modal Tambah Video Custom -->
@@ -647,12 +816,12 @@
     </div>
   </div>
 
-  <!-- Bottom Taskbar: Posisi tengah = "Topik" + tombol "+" menggelembung -->
+  <!-- Bottom Taskbar -->
   <nav id="bottomTaskbar" class="bottom-taskbar" aria-label="Navigasi Utama Bawah">
     <button type="button" class="taskbar-btn active" data-nav="beranda"><span>Beranda</span></button>
     <button type="button" class="taskbar-btn" data-nav="jadwal"><span>Jadwal</span></button>
     <div class="taskbar-center-slot">
-      <button type="button" id="taskbarAddVideoBtn" class="taskbar-plus-bubble" title="Tambah Rekomendasi Video" aria-label="Tambah Rekomendasi Video">+</button>
+      <button type="button" id="taskbarAddVideoBtn" class="taskbar-plus-bubble" title="Tambah Rekomendasi Video" aria-label="Tambah Rekomendasi Video">Tambah</button>
       <button type="button" class="taskbar-btn taskbar-topik-pill" data-nav="topik"><span>Topik</span></button>
     </div>
     <button type="button" class="taskbar-btn" data-nav="grup">
@@ -717,14 +886,13 @@
       syncMuteLabel();
     })();
   </script>
+
   <!-- Modal Popup Peringatan Konfirmasi Hapus / Logout -->
   <div class="modal-backdrop" id="confirmActionModal" role="dialog" aria-modal="true" aria-labelledby="confirmActionTitle">
     <div class="modal elektro-modal-card" style="max-width:400px;">
       <div class="modal-head">
-        <h3 id="confirmActionTitle" style="display:flex;align-items:center;gap:8px;color:#f87171;">
-          <span>&#9888;&#65039;</span> Konfirmasi Tindakan
-        </h3>
-        <button type="button" class="close-modal" id="closeConfirmActionModalBtn" aria-label="Tutup">&times;</button>
+        <h3 id="confirmActionTitle" style="color:#f87171;">Konfirmasi Tindakan</h3>
+        <button type="button" class="close-modal" id="closeConfirmActionModalBtn" aria-label="Tutup">Tutup</button>
       </div>
       <p id="confirmActionMessage" class="modal-desc"></p>
       <div class="modal-actions">
@@ -738,8 +906,8 @@
   <div class="modal-backdrop" id="readReceiptModal" role="dialog" aria-modal="true" aria-labelledby="readReceiptTitle">
     <div class="modal elektro-modal-card" style="max-width:440px;">
       <div class="modal-head">
-        <h3 id="readReceiptTitle">&#128065;&#65039; Riwayat Dibaca &amp; Progres Anggota</h3>
-        <button type="button" class="close-modal" id="closeReadReceiptModalBtn" aria-label="Tutup">&times;</button>
+        <h3 id="readReceiptTitle">Riwayat Dibaca &amp; Progres Anggota</h3>
+        <button type="button" class="close-modal" id="closeReadReceiptModalBtn" aria-label="Tutup">Tutup</button>
       </div>
       <p id="readReceiptSub" class="modal-desc"></p>
       <div id="readReceiptList" class="read-receipt-list"></div>
@@ -748,5 +916,6 @@
 
   <script src="watch-tracker.js"></script>
   <script type="module" src="app.js"></script>
+  <script type="module" src="auth-hybrid.js"></script>
 </body>
 </html>
