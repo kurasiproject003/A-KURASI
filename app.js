@@ -2511,7 +2511,17 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
   document.getElementById("drawerGroupManageBtn")?.addEventListener("click", () => {
     closeDrawer();
     switchSingleView("grup");
-    setTimeout(() => document.getElementById("openGroupModalBtn")?.click(), 120);
+    setTimeout(() => {
+      if (!currentUser) {
+        showToast("Silakan Masuk dengan Google dulu!");
+        return;
+      }
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+      renderMyGroupsList();
+      groupModal?.classList.add("open");
+    }, 120);
   });
 
   document.getElementById("drawerRespondentBtn")?.addEventListener("click", () => {
@@ -2647,8 +2657,8 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     drawerBox.style.display = isGroupWaDrawerOpen ? "block" : "none";
     if (hintEl) {
       hintEl.textContent = isGroupWaDrawerOpen
-        ? "Ruang broadcast aktif • Ketuk Tutup Chat untuk meringkas"
-        : "Ketuk papan ini untuk membuka ruang chat broadcast kelas";
+        ? "Ruang broadcast aktif • Ketuk Tutup untuk meringkas"
+        : "Ketuk papan ini untuk membuka ruang broadcast kelas";
     }
 
     if (isGroupWaDrawerOpen) {
@@ -2661,7 +2671,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     if (memberNote) {
       if (!currentUser || !grp) {
         memberNote.style.display = "block";
-        memberNote.textContent = "Masuk Google & pilih grup kelas di ikon gear pojok kanan atas untuk melihat broadcast.";
+        memberNote.textContent = "Masuk Google & pilih grup di Kelola Grup Kelas (menu samping) untuk melihat broadcast.";
       } else if (isAdmin) {
         memberNote.style.display = "none";
       } else {
@@ -2676,7 +2686,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     if (!listEl) return;
     const grp = getActiveGroup();
     if (!currentUser || !grp) {
-      listEl.innerHTML = `<div class="group-wa-empty">Pilih atau buat grup melalui ikon gear (pengaturan) di pojok kanan atas.</div>`;
+      listEl.innerHTML = `<div class="group-wa-empty">Pilih atau buat grup melalui menu samping (Kelola Grup Kelas).</div>`;
       return;
     }
     if (activeGroupBroadcasts.length === 0) {
@@ -2771,13 +2781,13 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     const roleBadge = document.getElementById("activeGroupRoleBadge");
     const adminBtn = document.getElementById("openAdminTaskModalBtn");
     const adminSubTab = document.getElementById("groupSubTabAdmin");
-    if (!nameLabel || !subLabel || !roleBadge || !adminBtn) return;
+    if (!nameLabel || !subLabel || !roleBadge) return;
 
     if (!currentUser) {
       nameLabel.textContent = "Grup Kelas: Mode Tamu";
-      subLabel.textContent = "Masuk dengan akun Google lalu ketuk titik tiga di pojok kanan atas";
+      subLabel.textContent = "Masuk dengan akun Google lalu buka Kelola Grup Kelas di menu samping";
       roleBadge.style.display = "none";
-      adminBtn.style.display = "none";
+      if (adminBtn) adminBtn.style.display = "none";
       if (adminSubTab) adminSubTab.style.display = "none";
       syncGroupWaDrawerUI();
       renderGroupBroadcastMessages();
@@ -2788,9 +2798,9 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     const grp = getActiveGroup();
     if (!grp) {
       nameLabel.textContent = "Grup Kelas: Belum Memilih Grup";
-      subLabel.textContent = `Kamu tergabung di ${myGroups.length} grup. Ketuk titik tiga di pojok kanan atas untuk memilih/membuat.`;
+      subLabel.textContent = `Kamu tergabung di ${myGroups.length} grup. Buka Kelola Grup Kelas di menu samping untuk memilih/membuat.`;
       roleBadge.style.display = "none";
-      adminBtn.style.display = "none";
+      if (adminBtn) adminBtn.style.display = "none";
       if (adminSubTab) adminSubTab.style.display = "none";
       syncGroupWaDrawerUI();
       renderGroupBroadcastMessages();
@@ -2805,7 +2815,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     roleBadge.style.display = "inline-block";
     roleBadge.textContent = isAdmin ? "Admin Kelas" : "Anggota";
     roleBadge.classList.toggle("admin", isAdmin);
-    adminBtn.style.display = isAdmin ? "inline-flex" : "none";
+    if (adminBtn) adminBtn.style.display = isAdmin ? "inline-flex" : "none";
     if (adminSubTab) adminSubTab.style.display = isAdmin ? "inline-flex" : "none";
     syncGroupWaDrawerUI();
     renderGroupBroadcastMessages();
@@ -3236,38 +3246,16 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     if (e.target === groupModal) groupModal.classList.remove("open");
   });
 
-  // Expandable papan grup ala WhatsApp chat
-  const groupTopKebabWrap = document.getElementById("groupTopKebabWrap");
-  const groupTopKebabBtn = document.getElementById("groupTopKebabBtn");
-  groupTopKebabBtn?.addEventListener("click", e => {
-    e.stopPropagation();
-    const wasOpen = groupTopKebabWrap?.classList.contains("open");
-    document.querySelectorAll(".group-kebab-wrap.open, .task-item-kebab-wrap.open").forEach(el => el.classList.remove("open"));
-    if (groupTopKebabWrap && !wasOpen) {
-      groupTopKebabWrap.classList.add("open");
-      groupTopKebabBtn.setAttribute("aria-expanded", "true");
-    } else if (groupTopKebabBtn) {
-      groupTopKebabBtn.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  groupTopKebabWrap?.addEventListener("click", e => {
-    if (e.target.closest(".elektro-kebab-item")) {
-      groupTopKebabWrap.classList.remove("open");
-      groupTopKebabBtn?.setAttribute("aria-expanded", "false");
-    }
-  });
-
+  // Expandable papan broadcast grup kelas
   document.addEventListener("click", e => {
-    if (!e.target.closest(".group-kebab-wrap, .task-item-kebab-wrap")) {
-      document.querySelectorAll(".group-kebab-wrap.open, .task-item-kebab-wrap.open").forEach(el => el.classList.remove("open"));
-      groupTopKebabBtn?.setAttribute("aria-expanded", "false");
+    if (!e.target.closest(".task-item-kebab-wrap")) {
+      document.querySelectorAll(".task-item-kebab-wrap.open").forEach(el => el.classList.remove("open"));
     }
   });
 
   const groupBarCardEl = document.getElementById("groupBar");
   groupBarCardEl?.addEventListener("click", e => {
-    if (e.target.closest("button, input, textarea, select, a, .group-wa-drawer, .group-kebab-wrap")) return;
+    if (e.target.closest("button, input, textarea, select, a, .group-wa-drawer")) return;
     isGroupWaDrawerOpen = !isGroupWaDrawerOpen;
     syncGroupWaDrawerUI();
     if (isGroupWaDrawerOpen) renderGroupBroadcastMessages();

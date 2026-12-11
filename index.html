@@ -303,37 +303,22 @@
     <!-- VIEW GRUP KELAS -->
     <section id="groupClassViewSection" class="group-view-section sv-hidden">
       <div class="group-bar group-panel-card" id="groupBar" role="button" tabindex="0" aria-expanded="false" title="Ketuk papan grup untuk membuka ruang pesan broadcast">
-        <div class="group-kebab-wrap" id="groupTopKebabWrap">
-          <button type="button" class="group-gear-btn group-kebab-btn" id="groupTopKebabBtn" title="Menu Opsi Grup" aria-label="Menu Opsi Grup" aria-haspopup="true" aria-expanded="false">
-            <svg class="ic-tool" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <circle cx="5" cy="12" r="2.2"></circle>
-              <circle cx="12" cy="12" r="2.2"></circle>
-              <circle cx="19" cy="12" r="2.2"></circle>
-            </svg>
-          </button>
-          <div class="elektro-kebab-menu" id="groupTopKebabMenu" role="menu">
-            <button type="button" class="elektro-kebab-item accent-cyan" id="openAdminTaskModalBtn" role="menuitem" style="display:none;">+ Catat Tugas Kelas</button>
-            <button type="button" class="elektro-kebab-item" id="copyGroupCodeBtn" role="menuitem">&#128279; Salin Kode Grup</button>
-            <button type="button" class="elektro-kebab-item" id="openGroupModalBtn" role="menuitem">&#9881; Kelola / Buat / Gabung Grup</button>
-          </div>
-        </div>
-
         <div class="group-status-info">
           <div class="group-title-row">
             <span id="activeGroupNameLabel">Grup Kelas: Belum Memilih Grup</span>
             <span class="role-pill" id="activeGroupRoleBadge" style="display:none;">Anggota</span>
           </div>
           <div class="group-sub-row" id="activeGroupSubLabel">
-            Masuk Google lalu ketuk titik tiga di pojok kanan atas untuk membuat atau gabung grup kelas
+            Masuk Google lalu pilih Kelola Grup Kelas di menu samping untuk membuat atau gabung grup
           </div>
-          <div class="group-expand-hint" id="groupExpandHint">Ketuk papan ini untuk membuka ruang chat broadcast kelas</div>
+          <div class="group-expand-hint" id="groupExpandHint">Ketuk papan ini untuk membuka ruang broadcast kelas</div>
         </div>
 
-        <!-- Ruang Chat Broadcast ala WhatsApp (Melebar saat papan grup diklik) -->
+        <!-- Ruang Broadcast Kelas (Melebar saat papan grup diklik) -->
         <div class="group-wa-drawer" id="groupWaChatDrawer" style="display:none;">
           <div class="group-wa-topbar">
-            <div class="group-wa-room-title">Ruang Broadcast &amp; Info Kelas (Realtime)</div>
-            <button type="button" class="mini-action" id="closeGroupWaDrawerBtn">Tutup Chat</button>
+            <div class="group-wa-room-title">Papan Broadcast &amp; Info Kelas (Realtime)</div>
+            <button type="button" class="mini-action" id="closeGroupWaDrawerBtn">Tutup</button>
           </div>
 
           <div class="group-wa-messages" id="groupWaMessagesList">

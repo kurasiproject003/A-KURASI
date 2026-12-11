@@ -2548,7 +2548,7 @@ body.light-mode .group-expand-hint {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 400px;
+  max-height: 360px;
   overflow-y: auto;
   padding: 6px 2px;
 }
@@ -2658,34 +2658,40 @@ body.light-mode .status-chip-btn {
   color: #334155;
 }
 
-.status-chip-btn.active[data-status="done"] {
+.status-chip-btn.active[data-status="done"],
+.status-chip-btn.active[data-bc-status="done"] {
   background: rgba(16, 185, 129, 0.22);
   border-color: #10b981;
   color: #34d399;
   box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
 }
 
-body.light-mode .status-chip-btn.active[data-status="done"] {
+body.light-mode .status-chip-btn.active[data-status="done"],
+body.light-mode .status-chip-btn.active[data-bc-status="done"] {
   color: #047857;
 }
 
-.status-chip-btn.active[data-status="belum"] {
+.status-chip-btn.active[data-status="belum"],
+.status-chip-btn.active[data-bc-status="belum"] {
   background: rgba(239, 68, 68, 0.20);
   border-color: #ef4444;
   color: #fca5a5;
 }
 
-body.light-mode .status-chip-btn.active[data-status="belum"] {
+body.light-mode .status-chip-btn.active[data-status="belum"],
+body.light-mode .status-chip-btn.active[data-bc-status="belum"] {
   color: #b91c1c;
 }
 
-.status-chip-btn.active[data-status="progres"] {
+.status-chip-btn.active[data-status="progres"],
+.status-chip-btn.active[data-bc-status="progres"] {
   background: rgba(245, 158, 11, 0.22);
   border-color: #f59e0b;
   color: #fcd34d;
 }
 
-body.light-mode .status-chip-btn.active[data-status="progres"] {
+body.light-mode .status-chip-btn.active[data-status="progres"],
+body.light-mode .status-chip-btn.active[data-bc-status="progres"] {
   color: #b45309;
 }
 
