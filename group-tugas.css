@@ -828,3 +828,220 @@ body.light-mode .task-item-kebab-wrap.open .task-item-kebab-btn {
   box-shadow: none !important;
   object-fit: contain !important;
 }
+
+
+/* ==========================================================================
+   PATCH GRUP KELAS TERBARU (v24.11.12.26):
+   1. Hapus titik tiga (::after) di pojok kanan atas bubble chat grup
+   2. Pastikan titik tiga horizontal di pojok kanan atas papan grup tampil & aktif
+   3. Seragamkan latar kotak-kotak hijau & tombol Share WA
+   ========================================================================== */
+
+/* 1. Hapus titik tiga pada sudut kanan atas bubble pesan broadcast grup */
+.group-wa-bubble::after {
+  display: none !important;
+  content: none !important;
+}
+
+.group-wa-bubble-head {
+  padding-right: 0 !important;
+}
+
+/* 2. Posisi & tampilan ikon titik tiga horizontal di pojok kanan atas papan grup */
+.group-bar {
+  position: relative !important;
+  padding-right: 46px !important;
+  overflow: visible !important;
+}
+
+body:not(.light-mode) .group-bar,
+body:not(.light-mode) .class-tasks-panel {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.15), transparent 48%),
+    linear-gradient(155deg, rgba(8, 22, 27, 0.96), rgba(11, 29, 35, 0.94)) !important;
+  border-color: rgba(16, 185, 129, 0.36) !important;
+}
+
+body.light-mode .group-bar,
+body.light-mode .class-tasks-panel {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.10), transparent 48%),
+    linear-gradient(155deg, #ffffff, #f2faf7) !important;
+  border-color: rgba(5, 150, 105, 0.30) !important;
+}
+
+.class-tasks-panel::before {
+  background-image:
+    linear-gradient(rgba(16, 185, 129, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.065) 1px, transparent 1px) !important;
+}
+
+.group-kebab-wrap {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  z-index: 25 !important;
+  display: inline-flex !important;
+}
+
+#groupTopKebabBtn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 4px !important;
+  cursor: pointer;
+}
+
+#groupTopKebabBtn:hover,
+.group-kebab-wrap.open #groupTopKebabBtn {
+  color: #34d399 !important;
+  background: transparent !important;
+}
+
+body.light-mode #groupTopKebabBtn:hover,
+body.light-mode .group-kebab-wrap.open #groupTopKebabBtn {
+  color: #059669 !important;
+}
+
+/* 3. Tombol Share WA di dropdown tugas grup & bubble broadcast tetap hijau khas WA */
+.elektro-kebab-item[data-share-gtask],
+.ct-btn.wa-share-mini {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+  border: 1px solid rgba(16, 185, 129, 0.42) !important;
+}
+
+.elektro-kebab-item[data-share-gtask]:hover,
+.ct-btn.wa-share-mini:hover {
+  background: linear-gradient(135deg, #059669, #10b981) !important;
+  color: #ffffff !important;
+}
+
+body.light-mode .elektro-kebab-item[data-share-gtask],
+body.light-mode .ct-btn.wa-share-mini {
+  background: rgba(5, 150, 105, 0.12) !important;
+  color: #047857 !important;
+  border: 1px solid rgba(5, 150, 105, 0.35) !important;
+}
+
+body.light-mode .elektro-kebab-item[data-share-gtask]:hover,
+body.light-mode .ct-btn.wa-share-mini:hover {
+  background: #059669 !important;
+  color: #ffffff !important;
+}
+
+
+
+/* ==========================================================================
+   PATCH GRUP KELAS (v25.11.12.26):
+   1. Seluruh Tombol di Area Grup & Broadcast Tanpa Frame / Gelembung Pembungkus
+   2. Tema Papan PCB Penuh pada Papan Grup, Ruang Chat Broadcast & Daftar Tugas
+   ========================================================================== */
+
+body:not(.light-mode) .group-bar,
+body:not(.light-mode) .group-panel-card,
+body:not(.light-mode) .class-tasks-panel,
+body:not(.light-mode) .group-wa-drawer,
+body:not(.light-mode) .group-wa-composer {
+  background-color: #081c23 !important;
+  background-image:
+    radial-gradient(circle at 10px 10px, rgba(0, 229, 255, 0.42) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 10px) 10px, rgba(16, 185, 129, 0.48) 1.5px, transparent 2px),
+    radial-gradient(circle at 10px calc(100% - 10px), rgba(16, 185, 129, 0.42) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), rgba(0, 229, 255, 0.42) 1.5px, transparent 2px),
+    var(--pcb-trace-dark),
+    linear-gradient(rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+    linear-gradient(155deg, rgba(8, 28, 35, 0.96), rgba(6, 20, 26, 0.96)) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 180px 180px, 20px 20px, 20px 20px, 100% 100% !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.38) !important;
+}
+
+body.light-mode .group-bar,
+body.light-mode .group-panel-card,
+body.light-mode .class-tasks-panel,
+body.light-mode .group-wa-drawer,
+body.light-mode .group-wa-composer {
+  background-color: #f6fcf9 !important;
+  background-image:
+    radial-gradient(circle at 10px 10px, rgba(2, 132, 199, 0.35) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 10px) 10px, rgba(5, 150, 105, 0.40) 1.5px, transparent 2px),
+    radial-gradient(circle at 10px calc(100% - 10px), rgba(5, 150, 105, 0.35) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), rgba(2, 132, 199, 0.35) 1.5px, transparent 2px),
+    var(--pcb-trace-light),
+    linear-gradient(rgba(5, 150, 105, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(5, 150, 105, 0.05) 1px, transparent 1px),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(238, 250, 245, 0.96)) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 180px 180px, 20px 20px, 20px 20px, 100% 100% !important;
+  border: 1.5px solid rgba(5, 150, 105, 0.30) !important;
+}
+
+.group-panel-card::before,
+.class-tasks-panel::before {
+  background-image:
+    var(--pcb-trace-dark),
+    linear-gradient(rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.05) 1px, transparent 1px) !important;
+  background-size: 180px 180px, 20px 20px, 20px 20px !important;
+}
+
+body.light-mode .group-panel-card::before,
+body.light-mode .class-tasks-panel::before {
+  background-image:
+    var(--pcb-trace-light),
+    linear-gradient(rgba(5, 150, 105, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(5, 150, 105, 0.05) 1px, transparent 1px) !important;
+  background-size: 180px 180px, 20px 20px, 20px 20px !important;
+}
+
+/* Pastikan semua tombol di dalam grup & broadcast tanpa frame/box */
+.group-view-section button,
+.elektro-kebab-menu button,
+.elektro-kebab-item,
+.elektro-kebab-item[data-share-gtask],
+.ct-btn,
+.ct-btn.wa-share-mini,
+.status-chip-btn,
+.task-item-kebab-btn,
+#groupTopKebabBtn,
+#closeGroupWaDrawerBtn,
+#sendGroupWaBroadcastBtn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.status-chip-btn.active {
+  color: #34d399 !important;
+  border-bottom: 2px solid #10b981 !important;
+  font-weight: 800 !important;
+}
+
+body.light-mode .status-chip-btn.active {
+  color: #047857 !important;
+  border-bottom: 2px solid #059669 !important;
+}
+
+.elektro-kebab-item[data-share-gtask],
+.ct-btn.wa-share-mini {
+  color: #25d366 !important;
+  font-weight: 800 !important;
+}
+
+body.light-mode .elektro-kebab-item[data-share-gtask],
+body.light-mode .ct-btn.wa-share-mini {
+  color: #059669 !important;
+}

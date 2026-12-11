@@ -2548,7 +2548,7 @@ body.light-mode .group-expand-hint {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 360px;
+  max-height: 400px;
   overflow-y: auto;
   padding: 6px 2px;
 }
@@ -2658,40 +2658,34 @@ body.light-mode .status-chip-btn {
   color: #334155;
 }
 
-.status-chip-btn.active[data-status="done"],
-.status-chip-btn.active[data-bc-status="done"] {
+.status-chip-btn.active[data-status="done"] {
   background: rgba(16, 185, 129, 0.22);
   border-color: #10b981;
   color: #34d399;
   box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
 }
 
-body.light-mode .status-chip-btn.active[data-status="done"],
-body.light-mode .status-chip-btn.active[data-bc-status="done"] {
+body.light-mode .status-chip-btn.active[data-status="done"] {
   color: #047857;
 }
 
-.status-chip-btn.active[data-status="belum"],
-.status-chip-btn.active[data-bc-status="belum"] {
+.status-chip-btn.active[data-status="belum"] {
   background: rgba(239, 68, 68, 0.20);
   border-color: #ef4444;
   color: #fca5a5;
 }
 
-body.light-mode .status-chip-btn.active[data-status="belum"],
-body.light-mode .status-chip-btn.active[data-bc-status="belum"] {
+body.light-mode .status-chip-btn.active[data-status="belum"] {
   color: #b91c1c;
 }
 
-.status-chip-btn.active[data-status="progres"],
-.status-chip-btn.active[data-bc-status="progres"] {
+.status-chip-btn.active[data-status="progres"] {
   background: rgba(245, 158, 11, 0.22);
   border-color: #f59e0b;
   color: #fcd34d;
 }
 
-body.light-mode .status-chip-btn.active[data-status="progres"],
-body.light-mode .status-chip-btn.active[data-bc-status="progres"] {
+body.light-mode .status-chip-btn.active[data-status="progres"] {
   color: #b45309;
 }
 
@@ -3408,4 +3402,804 @@ body.light-mode .task-item-kebab-wrap.open .task-item-kebab-btn {
   border-radius: 0 !important;
   box-shadow: none !important;
   object-fit: contain !important;
+}
+
+
+/* ==========================================================================
+   PATCH UI TERBARU A-KURASI (v24.11.12.26):
+   1. Tombol Kendali Video Beranda & Menu Sidebar Tanpa Box Pembungkus
+   2. Motif Latar Kotak-Kotak Hijau Merata ke Semua Tema (Dark & Light Mode)
+   3. Papan Grup Overflow Visible agar Dropdown Titik Tiga Tidak Terpotong
+   4. Tombol Bagikan ke WhatsApp Berwarna Hijau Khas WA (Anti-Putih Polos)
+   ========================================================================== */
+
+:root {
+  --bg-page: #071318;
+  --surface-card: #0b1c22;
+  --surface-sub: #10262e;
+  --text: #f1f5f9;
+  --text-sec: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border: rgba(16, 185, 129, 0.28);
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --accent-text: #34d399;
+  --accent-soft: rgba(16, 185, 129, 0.16);
+}
+
+body.light-mode {
+  --bg-page: #f2faf7;
+  --surface-card: #ffffff;
+  --surface-sub: #eaf6f1;
+  --text: #0f172a;
+  --text-sec: #334155;
+  --text-muted: #475569;
+  --border: rgba(5, 150, 105, 0.24);
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-text: #047857;
+  --accent-soft: rgba(5, 150, 105, 0.12);
+}
+
+/* 1. Motif Latar Kotak-Kotak Hijau Konsisten di Seluruh Halaman (Dark & Light Mode) */
+body:not(.light-mode) {
+  background-color: #071318 !important;
+  background-image:
+    radial-gradient(circle at 85% 6%, rgba(16, 185, 129, 0.15), transparent 46%),
+    linear-gradient(rgba(16, 185, 129, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.065) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 22px 22px, 22px 22px !important;
+  background-attachment: fixed;
+}
+
+body.light-mode {
+  background-color: #f2faf7 !important;
+  background-image:
+    radial-gradient(circle at 85% 6%, rgba(16, 185, 129, 0.11), transparent 46%),
+    linear-gradient(rgba(5, 150, 105, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(5, 150, 105, 0.065) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 22px 22px, 22px 22px !important;
+  background-attachment: fixed;
+}
+
+/* Topbar, Sidebar Drawer, & Bottom Taskbar seragam bermotif kotak hijau */
+body:not(.light-mode) .nav-drawer,
+body:not(.light-mode) .ymusic-topbar,
+body:not(.light-mode) .bottom-taskbar {
+  background-color: rgba(7, 20, 25, 0.96) !important;
+  background-image:
+    linear-gradient(rgba(16, 185, 129, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.06) 1px, transparent 1px) !important;
+  background-size: 22px 22px, 22px 22px !important;
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
+
+body.light-mode .nav-drawer,
+body.light-mode .ymusic-topbar,
+body.light-mode .bottom-taskbar {
+  background-color: rgba(244, 251, 248, 0.96) !important;
+  background-image:
+    linear-gradient(rgba(5, 150, 105, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(5, 150, 105, 0.06) 1px, transparent 1px) !important;
+  background-size: 22px 22px, 22px 22px !important;
+  border-color: rgba(5, 150, 105, 0.24) !important;
+}
+
+/* Seluruh kartu & panel utama seragam bernuansa hijau */
+body:not(.light-mode) .auth-bar,
+body:not(.light-mode) .media-showcase-card,
+body:not(.light-mode) .guide-card,
+body:not(.light-mode) .credit-banner,
+body:not(.light-mode) .weekly-card,
+body:not(.light-mode) .topic-card,
+body:not(.light-mode) .qa-card,
+body:not(.light-mode) .watch-history-section {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.11), transparent 48%),
+    linear-gradient(155deg, rgba(9, 24, 29, 0.94), rgba(11, 29, 35, 0.92)) !important;
+  border-color: rgba(16, 185, 129, 0.30) !important;
+}
+
+body.light-mode .auth-bar,
+body.light-mode .media-showcase-card,
+body.light-mode .guide-card,
+body.light-mode .credit-banner,
+body.light-mode .weekly-card,
+body.light-mode .topic-card,
+body.light-mode .qa-card,
+body.light-mode .watch-history-section {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.08), transparent 48%),
+    linear-gradient(155deg, #ffffff, #f3faf7) !important;
+  border-color: rgba(5, 150, 105, 0.25) !important;
+}
+
+/* Samakan grid papan grup dengan grid hijau */
+.group-panel-card {
+  overflow: visible !important;
+}
+
+.group-panel-card::before {
+  border-radius: inherit;
+  background-image:
+    linear-gradient(rgba(16, 185, 129, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.065) 1px, transparent 1px) !important;
+}
+
+/* 2. Hilangkan Box Pembungkus pada Tombol Kendali Video Beranda */
+.media-showcase-actions .mini-action,
+#toggleHeroVideoPlayBtn,
+#toggleHeroVideoMuteBtn,
+#restartHeroVideoBtn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
+  padding: 4px 6px !important;
+  color: var(--text) !important;
+  font-weight: 700 !important;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+.media-showcase-actions .mini-action:hover,
+#toggleHeroVideoPlayBtn:hover,
+#toggleHeroVideoMuteBtn:hover,
+#restartHeroVideoBtn:hover {
+  background: transparent !important;
+  border: none !important;
+  color: #34d399 !important;
+}
+
+body.light-mode .media-showcase-actions .mini-action:hover,
+body.light-mode #toggleHeroVideoPlayBtn:hover,
+body.light-mode #toggleHeroVideoMuteBtn:hover,
+body.light-mode #restartHeroVideoBtn:hover {
+  color: #059669 !important;
+}
+
+/* 3. Hilangkan Box Pembungkus pada Menu Sidebar */
+.drawer-nav-item,
+.drawer-action-btn,
+#closeDrawerBtn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+  padding: 9px 6px !important;
+  color: var(--text) !important;
+  transition: color 0.18s ease, padding-left 0.18s ease;
+}
+
+.drawer-nav-item:hover,
+.drawer-action-btn:hover,
+#closeDrawerBtn:hover {
+  background: transparent !important;
+  border: none !important;
+  color: #34d399 !important;
+  padding-left: 10px !important;
+}
+
+.drawer-nav-item.active {
+  background: transparent !important;
+  border: none !important;
+  border-left: 3px solid #10b981 !important;
+  border-radius: 0 !important;
+  padding-left: 10px !important;
+  color: #34d399 !important;
+  font-weight: 800 !important;
+}
+
+body.light-mode .drawer-nav-item:hover,
+body.light-mode .drawer-action-btn:hover,
+body.light-mode #closeDrawerBtn:hover,
+body.light-mode .drawer-nav-item.active {
+  color: #059669 !important;
+  border-left-color: #059669 !important;
+}
+
+/* 4. Tombol Bagikan ke WhatsApp Berwarna Hijau Khas WA (Tidak Putih Polos) */
+.btn-wa-share {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(52, 211, 153, 0.65) !important;
+  border-radius: 10px !important;
+  padding: 7px 12px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28) !important;
+  transition: filter 0.18s ease, transform 0.15s ease;
+}
+
+.btn-wa-share:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  color: #ffffff !important;
+}
+
+body.light-mode .btn-wa-share {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  border-color: #047857 !important;
+}
+
+
+
+/* ==========================================================================
+   THEME OVERHAUL (v25.11.12.26):
+   1. 100% TOMBOL TANPA FRAME / GELEMBUNG PEMBUNGKUS DI SELURUH WEB
+   2. TEMA PAPAN PCB (PRINTED CIRCUIT BOARD) UNTUK SELURUH ELEMEN WEB
+   ========================================================================== */
+
+:root {
+  --bg-page: #051217;
+  --surface-card: #081c23;
+  --surface-sub: #0c2630;
+  --text: #f1f5f9;
+  --text-sec: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border: rgba(16, 185, 129, 0.34);
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --accent-text: #34d399;
+  --accent-cyan: #00e5ff;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --pcb-trace-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%2310b981' stroke-opacity='0.14' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 24 H36 L52 40 H96 L112 24 H180'/%3E%3Cpath d='M0 90 H24 L42 108 H84 L102 90 H144 L160 106 H180'/%3E%3Cpath d='M0 152 H48 L64 136 H120 L138 154 H180'/%3E%3Cpath d='M30 0 V46 L46 62 V118 L30 134 V180'/%3E%3Cpath d='M126 0 V32 L110 48 V98 L126 114 V180'/%3E%3Cpath d='M74 58 H106 M74 66 H106 M74 74 H106' stroke='%2300e5ff' stroke-opacity='0.11'/%3E%3C/g%3E%3Cg fill='%23051217' stroke='%2310b981' stroke-opacity='0.24' stroke-width='1.2'%3E%3Ccircle cx='36' cy='24' r='3'/%3E%3Ccircle cx='112' cy='24' r='3'/%3E%3Ccircle cx='42' cy='108' r='3'/%3E%3Ccircle cx='144' cy='90' r='3'/%3E%3Ccircle cx='64' cy='136' r='3'/%3E%3Ccircle cx='126' cy='114' r='3'/%3E%3C/g%3E%3Cg fill='%2300e5ff' fill-opacity='0.16'%3E%3Ccircle cx='74' cy='58' r='1.6'/%3E%3Ccircle cx='106' cy='58' r='1.6'/%3E%3Ccircle cx='74' cy='66' r='1.6'/%3E%3Ccircle cx='106' cy='66' r='1.6'/%3E%3Ccircle cx='74' cy='74' r='1.6'/%3E%3Ccircle cx='106' cy='74' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+  --pcb-trace-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23059669' stroke-opacity='0.11' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 24 H36 L52 40 H96 L112 24 H180'/%3E%3Cpath d='M0 90 H24 L42 108 H84 L102 90 H144 L160 106 H180'/%3E%3Cpath d='M0 152 H48 L64 136 H120 L138 154 H180'/%3E%3Cpath d='M30 0 V46 L46 62 V118 L30 134 V180'/%3E%3Cpath d='M126 0 V32 L110 48 V98 L126 114 V180'/%3E%3Cpath d='M74 58 H106 M74 66 H106 M74 74 H106' stroke='%230284c7' stroke-opacity='0.09'/%3E%3C/g%3E%3Cg fill='%23eef8f4' stroke='%23059669' stroke-opacity='0.20' stroke-width='1.2'%3E%3Ccircle cx='36' cy='24' r='3'/%3E%3Ccircle cx='112' cy='24' r='3'/%3E%3Ccircle cx='42' cy='108' r='3'/%3E%3Ccircle cx='144' cy='90' r='3'/%3E%3Ccircle cx='64' cy='136' r='3'/%3E%3Ccircle cx='126' cy='114' r='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+body.light-mode {
+  --bg-page: #ebf7f3;
+  --surface-card: #f8fdfb;
+  --surface-sub: #e6f4ef;
+  --text: #0f172a;
+  --text-sec: #1e293b;
+  --text-muted: #475569;
+  --border: rgba(5, 150, 105, 0.28);
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-text: #047857;
+  --accent-cyan: #0284c7;
+  --accent-soft: rgba(5, 150, 105, 0.11);
+}
+
+/* ==========================================================================
+   BAGIAN A: TEMA PAPAN PCB UNTUK SELURUH ELEMEN WEB
+   ========================================================================== */
+
+/* 1. Substrat Utama Papan PCB (Body) */
+body:not(.light-mode) {
+  background-color: #051217 !important;
+  background-image:
+    radial-gradient(circle at 88% 4%, rgba(0, 229, 255, 0.12), transparent 42%),
+    radial-gradient(circle at 12% 92%, rgba(16, 185, 129, 0.14), transparent 46%),
+    var(--pcb-trace-dark),
+    linear-gradient(rgba(16, 185, 129, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.055) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 180px 180px, 20px 20px, 20px 20px !important;
+  background-attachment: fixed !important;
+}
+
+body.light-mode {
+  background-color: #ebf7f3 !important;
+  background-image:
+    radial-gradient(circle at 88% 4%, rgba(2, 132, 199, 0.08), transparent 42%),
+    radial-gradient(circle at 12% 92%, rgba(5, 150, 105, 0.10), transparent 46%),
+    var(--pcb-trace-light),
+    linear-gradient(rgba(5, 150, 105, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(5, 150, 105, 0.055) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 180px 180px, 20px 20px, 20px 20px !important;
+  background-attachment: fixed !important;
+}
+
+/* 2. Seluruh Modul Kartu, Panel, Bar, Drawer, & Modal Bertema Papan PCB */
+body:not(.light-mode) .ymusic-topbar,
+body:not(.light-mode) .nav-drawer,
+body:not(.light-mode) .bottom-taskbar,
+body:not(.light-mode) .auth-bar,
+body:not(.light-mode) .search-box,
+body:not(.light-mode) .search-course-dropdown,
+body:not(.light-mode) .hero-card,
+body:not(.light-mode) .media-showcase-card,
+body:not(.light-mode) .guide-card,
+body:not(.light-mode) .credit-banner,
+body:not(.light-mode) .weekly-card,
+body:not(.light-mode) .ttc-detail-panel,
+body:not(.light-mode) .other-day-card,
+body:not(.light-mode) .ttc-day-card,
+body:not(.light-mode) .ttc-editor-day,
+body:not(.light-mode) .topic-card,
+body:not(.light-mode) .empty-box,
+body:not(.light-mode) .qa-card,
+body:not(.light-mode) .qa-answer-box,
+body:not(.light-mode) .qa-result-card,
+body:not(.light-mode) .watch-history-section,
+body:not(.light-mode) .persistent-video-bar,
+body:not(.light-mode) .modal,
+body:not(.light-mode) .elektro-modal-card,
+body:not(.light-mode) .elektro-kebab-menu,
+body:not(.light-mode) .toast {
+  background-color: #081c23 !important;
+  background-image:
+    radial-gradient(circle at 10px 10px, rgba(0, 229, 255, 0.42) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 10px) 10px, rgba(16, 185, 129, 0.48) 1.5px, transparent 2px),
+    radial-gradient(circle at 10px calc(100% - 10px), rgba(16, 185, 129, 0.42) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), rgba(0, 229, 255, 0.42) 1.5px, transparent 2px),
+    var(--pcb-trace-dark),
+    linear-gradient(rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+    linear-gradient(155deg, rgba(8, 28, 35, 0.96), rgba(6, 20, 26, 0.96)) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 180px 180px, 20px 20px, 20px 20px, 100% 100% !important;
+  border: 1.5px solid rgba(16, 185, 129, 0.36) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34), inset 0 0 0 1px rgba(0, 229, 255, 0.08) !important;
+}
+
+body.light-mode .ymusic-topbar,
+body.light-mode .nav-drawer,
+body.light-mode .bottom-taskbar,
+body.light-mode .auth-bar,
+body.light-mode .search-box,
+body.light-mode .search-course-dropdown,
+body.light-mode .hero-card,
+body.light-mode .media-showcase-card,
+body.light-mode .guide-card,
+body.light-mode .credit-banner,
+body.light-mode .weekly-card,
+body.light-mode .ttc-detail-panel,
+body.light-mode .other-day-card,
+body.light-mode .ttc-day-card,
+body.light-mode .ttc-editor-day,
+body.light-mode .topic-card,
+body.light-mode .empty-box,
+body.light-mode .qa-card,
+body.light-mode .qa-answer-box,
+body.light-mode .qa-result-card,
+body.light-mode .watch-history-section,
+body.light-mode .persistent-video-bar,
+body.light-mode .modal,
+body.light-mode .elektro-modal-card,
+body.light-mode .elektro-kebab-menu,
+body.light-mode .toast {
+  background-color: #f6fcf9 !important;
+  background-image:
+    radial-gradient(circle at 10px 10px, rgba(2, 132, 199, 0.35) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 10px) 10px, rgba(5, 150, 105, 0.40) 1.5px, transparent 2px),
+    radial-gradient(circle at 10px calc(100% - 10px), rgba(5, 150, 105, 0.35) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), rgba(2, 132, 199, 0.35) 1.5px, transparent 2px),
+    var(--pcb-trace-light),
+    linear-gradient(rgba(5, 150, 105, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(5, 150, 105, 0.05) 1px, transparent 1px),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(238, 250, 245, 0.96)) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 180px 180px, 20px 20px, 20px 20px, 100% 100% !important;
+  border: 1.5px solid rgba(5, 150, 105, 0.28) !important;
+  box-shadow: 0 6px 20px rgba(5, 150, 105, 0.08), inset 0 0 0 1px rgba(5, 150, 105, 0.06) !important;
+}
+
+/* Sub-panel internal di dalam kartu (Ringkasan, Istilah, Preview Tugas, Rekap, Riwayat) */
+body:not(.light-mode) .drawer-user-box,
+body:not(.light-mode) .summary-panel,
+body:not(.light-mode) .terms-panel,
+body:not(.light-mode) .video-box,
+body:not(.light-mode) .today-task-preview-box,
+body:not(.light-mode) .ttc-task-row,
+body:not(.light-mode) .ttc-task-row-featured,
+body:not(.light-mode) .ttc-editor-item,
+body:not(.light-mode) .watch-summary-strip,
+body:not(.light-mode) .watch-history-item,
+body:not(.light-mode) .rekap-box,
+body:not(.light-mode) .rekap-item,
+body:not(.light-mode) .read-receipt-row,
+body:not(.light-mode) .group-list-card,
+body:not(.light-mode) .hero-video-slot {
+  background-color: rgba(6, 20, 26, 0.88) !important;
+  background-image:
+    linear-gradient(rgba(16, 185, 129, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.045) 1px, transparent 1px) !important;
+  background-size: 18px 18px, 18px 18px !important;
+  border: 1px solid rgba(16, 185, 129, 0.28) !important;
+}
+
+body.light-mode .drawer-user-box,
+body.light-mode .summary-panel,
+body.light-mode .terms-panel,
+body.light-mode .video-box,
+body.light-mode .today-task-preview-box,
+body.light-mode .ttc-task-row,
+body.light-mode .ttc-task-row-featured,
+body.light-mode .ttc-editor-item,
+body.light-mode .watch-summary-strip,
+body.light-mode .watch-history-item,
+body.light-mode .rekap-box,
+body.light-mode .rekap-item,
+body.light-mode .read-receipt-row,
+body.light-mode .group-list-card,
+body.light-mode .hero-video-slot {
+  background-color: rgba(242, 251, 247, 0.92) !important;
+  background-image:
+    linear-gradient(rgba(5, 150, 105, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(5, 150, 105, 0.045) 1px, transparent 1px) !important;
+  background-size: 18px 18px, 18px 18px !important;
+  border: 1px solid rgba(5, 150, 105, 0.24) !important;
+}
+
+/* Input, Select, Textarea sebagai jalur solder-mask PCB */
+body:not(.light-mode) input,
+body:not(.light-mode) select,
+body:not(.light-mode) textarea {
+  background-color: rgba(4, 15, 20, 0.90) !important;
+  color: var(--text) !important;
+  border: 1px solid rgba(16, 185, 129, 0.34) !important;
+}
+
+body:not(.light-mode) input:focus,
+body:not(.light-mode) select:focus,
+body:not(.light-mode) textarea:focus {
+  border-color: #00e5ff !important;
+  box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.16) !important;
+}
+
+body.light-mode input,
+body.light-mode select,
+body.light-mode textarea {
+  background-color: #ffffff !important;
+  color: var(--text) !important;
+  border: 1px solid rgba(5, 150, 105, 0.30) !important;
+}
+
+body.light-mode input:focus,
+body.light-mode select:focus,
+body.light-mode textarea:focus {
+  border-color: #059669 !important;
+  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14) !important;
+}
+
+/* Badge & Tag Silkscreen PCB */
+.ymusic-page-pill,
+.ttc-badge,
+.ttc-today-pill,
+.role-pill,
+.notif-badge,
+.course-pill,
+.cpmk-badge,
+.topic-check-badge {
+  border-color: rgba(16, 185, 129, 0.42) !important;
+  letter-spacing: 0.2px;
+}
+
+/* ==========================================================================
+   BAGIAN B: SEMUA TOMBOL DI SELURUH WEB TANPA FRAME / GELEMBUNG PEMBUNGKUS
+   ========================================================================== */
+
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+.btn-google,
+.btn-logout,
+.btn-add-video,
+.ymusic-menu-btn,
+.ymusic-icon-action,
+.drawer-nav-item,
+.drawer-action-btn,
+.drawer-close-btn,
+.clear-btn,
+.search-submit-btn,
+.search-dd-item,
+.hero-cta-btn,
+.hero-cta-btn.secondary,
+.mini-action,
+.guide-bubble,
+.weekly-toggle-btn,
+.save-btn,
+.ymusic-subtab,
+.task-cat-chip,
+.today-course-card,
+.ttc-day-course-btn,
+.ttc-btn,
+.ttc-btn-ghost,
+.ttc-editor-add-btn,
+.ttc-editor-del,
+.group-gear-btn,
+.group-kebab-btn,
+.elektro-kebab-item,
+.task-item-kebab-btn,
+.ct-btn,
+.ct-btn.is-active-group,
+.ct-btn.del,
+.ct-btn.del-solid,
+.ct-btn.read-receipt-btn,
+.ct-btn.wa-share-mini,
+.status-chip-btn,
+.course-cat-pill,
+.tool-btn,
+.btn-summary,
+.btn-terms,
+.btn-video,
+.btn-wa-share,
+.del-custom-btn,
+.qa-chip,
+.pvb-close-btn,
+.close-modal,
+.test-btn,
+.taskbar-btn,
+.taskbar-topik-pill,
+.taskbar-plus-bubble {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+}
+
+/* Warna Teks & Tipografi Jelas per Kategori Tombol Tanpa Pembungkus */
+body:not(.light-mode) button {
+  color: var(--text);
+}
+
+body.light-mode button {
+  color: var(--text);
+}
+
+/* Tombol Aksi Utama (CTA / Simpan / Kirim / Gabung / Buat) */
+.hero-cta-btn,
+.test-btn,
+.btn-add-video,
+.save-btn,
+#submitAdminTaskBtn,
+#sendGroupWaBroadcastBtn,
+#submitJoinGroupBtn,
+#submitCreateGroupBtn,
+#saveCustomVideoBtn,
+#submitFeedbackBtn,
+#ttcAddTaskBtn,
+#ttcShareToPortalGroupBtn,
+.elektro-kebab-item.accent-cyan {
+  color: #34d399 !important;
+  font-weight: 800 !important;
+  padding: 6px 4px !important;
+  transition: color 0.18s ease, text-shadow 0.18s ease, transform 0.15s ease;
+}
+
+body.light-mode .hero-cta-btn,
+body.light-mode .test-btn,
+body.light-mode .btn-add-video,
+body.light-mode .save-btn,
+body.light-mode #submitAdminTaskBtn,
+body.light-mode #sendGroupWaBroadcastBtn,
+body.light-mode #submitJoinGroupBtn,
+body.light-mode #submitCreateGroupBtn,
+body.light-mode #saveCustomVideoBtn,
+body.light-mode #submitFeedbackBtn,
+body.light-mode #ttcAddTaskBtn,
+body.light-mode #ttcShareToPortalGroupBtn,
+body.light-mode .elektro-kebab-item.accent-cyan {
+  color: #047857 !important;
+}
+
+.hero-cta-btn:hover,
+.test-btn:hover,
+.btn-add-video:hover,
+.save-btn:hover,
+#ttcAddTaskBtn:hover,
+#ttcShareToPortalGroupBtn:hover {
+  color: #00e5ff !important;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
+}
+
+body.light-mode .hero-cta-btn:hover,
+body.light-mode .test-btn:hover,
+body.light-mode .btn-add-video:hover,
+body.light-mode .save-btn:hover,
+body.light-mode #ttcAddTaskBtn:hover,
+body.light-mode #ttcShareToPortalGroupBtn:hover {
+  color: #0284c7 !important;
+  text-shadow: none;
+}
+
+/* Tombol Login Google & Search Submit */
+.btn-google,
+.search-submit-btn {
+  color: #38bdf8 !important;
+  font-weight: 800 !important;
+  padding: 6px 6px !important;
+}
+
+body.light-mode .btn-google,
+body.light-mode .search-submit-btn {
+  color: #0284c7 !important;
+}
+
+/* Tombol Share WhatsApp (Hijau Khas WA tanpa kotak/frame) */
+.btn-wa-share,
+.wa-share-mini,
+.elektro-kebab-item[data-share-gtask] {
+  color: #25d366 !important;
+  font-weight: 800 !important;
+  padding: 6px 4px !important;
+}
+
+body.light-mode .btn-wa-share,
+body.light-mode .wa-share-mini,
+body.light-mode .elektro-kebab-item[data-share-gtask] {
+  color: #059669 !important;
+}
+
+.btn-wa-share:hover,
+.wa-share-mini:hover,
+.elektro-kebab-item[data-share-gtask]:hover {
+  color: #4ade80 !important;
+  text-shadow: 0 0 8px rgba(37, 211, 102, 0.35);
+}
+
+body.light-mode .btn-wa-share:hover,
+body.light-mode .wa-share-mini:hover,
+body.light-mode .elektro-kebab-item[data-share-gtask]:hover {
+  color: #047857 !important;
+  text-shadow: none;
+}
+
+/* Tombol Hapus / Keluar / Tutup Destruktif */
+.btn-logout,
+.del-custom-btn,
+.ct-btn.del,
+.ct-btn.del-solid,
+.elektro-kebab-item.danger,
+.ttc-editor-del,
+.pvb-close-btn,
+.close-modal {
+  color: #fb7185 !important;
+  font-weight: 700 !important;
+  padding: 6px 4px !important;
+}
+
+body.light-mode .btn-logout,
+body.light-mode .del-custom-btn,
+body.light-mode .ct-btn.del,
+body.light-mode .ct-btn.del-solid,
+body.light-mode .elektro-kebab-item.danger,
+body.light-mode .ttc-editor-del,
+body.light-mode .pvb-close-btn,
+body.light-mode .close-modal {
+  color: #e11d48 !important;
+}
+
+/* Tombol Sekunder / Chip / Subtab / Tool / Taskbar */
+.mini-action,
+.weekly-toggle-btn,
+.ymusic-subtab,
+.task-cat-chip,
+.course-cat-pill,
+.tool-btn,
+.qa-chip,
+.ct-btn,
+.status-chip-btn,
+.ttc-btn,
+.ttc-editor-add-btn {
+  padding: 5px 6px !important;
+  font-weight: 700 !important;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.mini-action:hover,
+.weekly-toggle-btn:hover,
+.ymusic-subtab:hover,
+.task-cat-chip:hover,
+.course-cat-pill:hover,
+.tool-btn:hover,
+.qa-chip:hover,
+.ct-btn:hover,
+.status-chip-btn:hover,
+.ttc-btn:hover,
+.ttc-editor-add-btn:hover,
+.taskbar-btn:hover {
+  color: #34d399 !important;
+}
+
+body.light-mode .mini-action:hover,
+body.light-mode .weekly-toggle-btn:hover,
+body.light-mode .ymusic-subtab:hover,
+body.light-mode .task-cat-chip:hover,
+body.light-mode .course-cat-pill:hover,
+body.light-mode .tool-btn:hover,
+body.light-mode .qa-chip:hover,
+body.light-mode .ct-btn:hover,
+body.light-mode .status-chip-btn:hover,
+body.light-mode .ttc-btn:hover,
+body.light-mode .ttc-editor-add-btn:hover,
+body.light-mode .taskbar-btn:hover {
+  color: #059669 !important;
+}
+
+/* Indikator Aktif Berupa Garis Jalur PCB (Tanpa Box/Pill/Gelembung) */
+.ymusic-subtab.active,
+.course-cat-pill.active,
+.tool-btn.active,
+.status-chip-btn.active,
+.ct-btn.is-active-group,
+.mini-action.done-active,
+.taskbar-btn.active {
+  color: #34d399 !important;
+  border-bottom: 2px solid #10b981 !important;
+  font-weight: 800 !important;
+}
+
+body.light-mode .ymusic-subtab.active,
+body.light-mode .course-cat-pill.active,
+body.light-mode .tool-btn.active,
+body.light-mode .status-chip-btn.active,
+body.light-mode .ct-btn.is-active-group,
+body.light-mode .mini-action.done-active,
+body.light-mode .taskbar-btn.active {
+  color: #047857 !important;
+  border-bottom: 2px solid #059669 !important;
+}
+
+/* Tombol "+" dan "Topik" di Taskbar Bawah Tanpa Gelembung/Pill Pembungkus */
+.taskbar-center-slot {
+  margin-top: -12px !important;
+  gap: 0 !important;
+}
+
+.taskbar-plus-bubble {
+  width: auto !important;
+  height: auto !important;
+  padding: 0 6px !important;
+  font-size: 21px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  color: #34d399 !important;
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+}
+
+body.light-mode .taskbar-plus-bubble {
+  color: #059669 !important;
+  text-shadow: none;
+}
+
+.taskbar-topik-pill {
+  padding: 4px 8px !important;
+}
+
+/* Tombol Kartu Mata Kuliah di Jadwal & Bubble Panduan Maskot Tanpa Kotak Pembungkus */
+.today-course-card,
+.ttc-day-course-btn {
+  text-align: left !important;
+  padding: 8px 4px !important;
+  border-bottom: 1px dashed rgba(16, 185, 129, 0.32) !important;
+}
+
+.today-course-card.selected {
+  border-left: 3px solid #10b981 !important;
+  padding-left: 10px !important;
+}
+
+.guide-bubble {
+  text-align: left !important;
+  padding: 6px 4px 6px 12px !important;
+  border-left: 2.5px solid rgba(16, 185, 129, 0.55) !important;
+  color: var(--text-sec) !important;
+}
+
+/* Carousel Dots Minimal Tanpa Frame */
+.dot-btn {
+  width: 8px !important;
+  height: 8px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background-color: rgba(16, 185, 129, 0.30) !important;
+}
+
+.dot-btn.active {
+  width: 20px !important;
+  border-radius: 4px !important;
+  background-color: #10b981 !important;
 }

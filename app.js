@@ -52,6 +52,7 @@ const SVG_ICONS = {
   play: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
   summary: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
   terms: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  whatsapp: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>`,
   share: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
   copy: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
   square: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/></svg>`,
@@ -1605,7 +1606,7 @@ function renderCards() {
         </div>
 
         <button type="button" class="btn-wa-share" onclick="shareToWhatsApp('${item.id}')">
-          ${SVG_ICONS.share} Bagikan ke WhatsApp Kelas
+          ${SVG_ICONS.whatsapp} Bagikan ke WhatsApp Kelas
         </button>
 
         <!-- Drawer 1: Video Player -->
@@ -2511,17 +2512,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
   document.getElementById("drawerGroupManageBtn")?.addEventListener("click", () => {
     closeDrawer();
     switchSingleView("grup");
-    setTimeout(() => {
-      if (!currentUser) {
-        showToast("Silakan Masuk dengan Google dulu!");
-        return;
-      }
-      if ("Notification" in window && Notification.permission === "default") {
-        Notification.requestPermission().catch(() => {});
-      }
-      renderMyGroupsList();
-      groupModal?.classList.add("open");
-    }, 120);
+    setTimeout(() => document.getElementById("openGroupModalBtn")?.click(), 120);
   });
 
   document.getElementById("drawerRespondentBtn")?.addEventListener("click", () => {
@@ -2657,8 +2648,8 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     drawerBox.style.display = isGroupWaDrawerOpen ? "block" : "none";
     if (hintEl) {
       hintEl.textContent = isGroupWaDrawerOpen
-        ? "Ruang broadcast aktif • Ketuk Tutup untuk meringkas"
-        : "Ketuk papan ini untuk membuka ruang broadcast kelas";
+        ? "Ruang broadcast aktif • Ketuk Tutup Chat untuk meringkas"
+        : "Ketuk papan ini untuk membuka ruang chat broadcast kelas";
     }
 
     if (isGroupWaDrawerOpen) {
@@ -2671,7 +2662,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     if (memberNote) {
       if (!currentUser || !grp) {
         memberNote.style.display = "block";
-        memberNote.textContent = "Masuk Google & pilih grup di Kelola Grup Kelas (menu samping) untuk melihat broadcast.";
+        memberNote.textContent = "Masuk Google & pilih grup kelas di ikon gear pojok kanan atas untuk melihat broadcast.";
       } else if (isAdmin) {
         memberNote.style.display = "none";
       } else {
@@ -2686,7 +2677,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     if (!listEl) return;
     const grp = getActiveGroup();
     if (!currentUser || !grp) {
-      listEl.innerHTML = `<div class="group-wa-empty">Pilih atau buat grup melalui menu samping (Kelola Grup Kelas).</div>`;
+      listEl.innerHTML = `<div class="group-wa-empty">Pilih atau buat grup melalui ikon gear (pengaturan) di pojok kanan atas.</div>`;
       return;
     }
     if (activeGroupBroadcasts.length === 0) {
@@ -2720,6 +2711,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
 
           <div class="group-wa-bubble-actions">
             <button type="button" class="ct-btn" data-save-broadcast-personal="${escapeQaHtml(msg.id)}">+ Simpan ke Tugas Saya</button>
+            <button type="button" class="ct-btn wa-share-mini" data-share-broadcast="${escapeQaHtml(msg.id)}">&#128172; Share WA</button>
             ${isAdmin ? `<button type="button" class="ct-btn read-receipt-btn" data-view-bc-reads="${escapeQaHtml(msg.id)}">&#128065;&#65039; Dibaca (${readCount})</button>` : ""}
             ${isAdmin ? `<button type="button" class="ct-btn del" data-del-broadcast="${escapeQaHtml(msg.id)}">Hapus</button>` : ""}
           </div>
@@ -2781,13 +2773,13 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     const roleBadge = document.getElementById("activeGroupRoleBadge");
     const adminBtn = document.getElementById("openAdminTaskModalBtn");
     const adminSubTab = document.getElementById("groupSubTabAdmin");
-    if (!nameLabel || !subLabel || !roleBadge) return;
+    if (!nameLabel || !subLabel || !roleBadge || !adminBtn) return;
 
     if (!currentUser) {
       nameLabel.textContent = "Grup Kelas: Mode Tamu";
-      subLabel.textContent = "Masuk dengan akun Google lalu buka Kelola Grup Kelas di menu samping";
+      subLabel.textContent = "Masuk dengan akun Google lalu ketuk titik tiga di pojok kanan atas";
       roleBadge.style.display = "none";
-      if (adminBtn) adminBtn.style.display = "none";
+      adminBtn.style.display = "none";
       if (adminSubTab) adminSubTab.style.display = "none";
       syncGroupWaDrawerUI();
       renderGroupBroadcastMessages();
@@ -2798,9 +2790,9 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     const grp = getActiveGroup();
     if (!grp) {
       nameLabel.textContent = "Grup Kelas: Belum Memilih Grup";
-      subLabel.textContent = `Kamu tergabung di ${myGroups.length} grup. Buka Kelola Grup Kelas di menu samping untuk memilih/membuat.`;
+      subLabel.textContent = `Kamu tergabung di ${myGroups.length} grup. Ketuk titik tiga di pojok kanan atas untuk memilih/membuat.`;
       roleBadge.style.display = "none";
-      if (adminBtn) adminBtn.style.display = "none";
+      adminBtn.style.display = "none";
       if (adminSubTab) adminSubTab.style.display = "none";
       syncGroupWaDrawerUI();
       renderGroupBroadcastMessages();
@@ -2815,7 +2807,7 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     roleBadge.style.display = "inline-block";
     roleBadge.textContent = isAdmin ? "Admin Kelas" : "Anggota";
     roleBadge.classList.toggle("admin", isAdmin);
-    if (adminBtn) adminBtn.style.display = isAdmin ? "inline-flex" : "none";
+    adminBtn.style.display = isAdmin ? "inline-flex" : "none";
     if (adminSubTab) adminSubTab.style.display = isAdmin ? "inline-flex" : "none";
     syncGroupWaDrawerUI();
     renderGroupBroadcastMessages();
@@ -3246,16 +3238,38 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     if (e.target === groupModal) groupModal.classList.remove("open");
   });
 
-  // Expandable papan broadcast grup kelas
+  // Expandable papan grup ala WhatsApp chat
+  const groupTopKebabWrap = document.getElementById("groupTopKebabWrap");
+  const groupTopKebabBtn = document.getElementById("groupTopKebabBtn");
+  groupTopKebabBtn?.addEventListener("click", e => {
+    e.stopPropagation();
+    const wasOpen = groupTopKebabWrap?.classList.contains("open");
+    document.querySelectorAll(".group-kebab-wrap.open, .task-item-kebab-wrap.open").forEach(el => el.classList.remove("open"));
+    if (groupTopKebabWrap && !wasOpen) {
+      groupTopKebabWrap.classList.add("open");
+      groupTopKebabBtn.setAttribute("aria-expanded", "true");
+    } else if (groupTopKebabBtn) {
+      groupTopKebabBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  groupTopKebabWrap?.addEventListener("click", e => {
+    if (e.target.closest(".elektro-kebab-item")) {
+      groupTopKebabWrap.classList.remove("open");
+      groupTopKebabBtn?.setAttribute("aria-expanded", "false");
+    }
+  });
+
   document.addEventListener("click", e => {
-    if (!e.target.closest(".task-item-kebab-wrap")) {
-      document.querySelectorAll(".task-item-kebab-wrap.open").forEach(el => el.classList.remove("open"));
+    if (!e.target.closest(".group-kebab-wrap, .task-item-kebab-wrap")) {
+      document.querySelectorAll(".group-kebab-wrap.open, .task-item-kebab-wrap.open").forEach(el => el.classList.remove("open"));
+      groupTopKebabBtn?.setAttribute("aria-expanded", "false");
     }
   });
 
   const groupBarCardEl = document.getElementById("groupBar");
   groupBarCardEl?.addEventListener("click", e => {
-    if (e.target.closest("button, input, textarea, select, a, .group-wa-drawer")) return;
+    if (e.target.closest("button, input, textarea, select, a, .group-wa-drawer, .group-kebab-wrap")) return;
     isGroupWaDrawerOpen = !isGroupWaDrawerOpen;
     syncGroupWaDrawerUI();
     if (isGroupWaDrawerOpen) renderGroupBroadcastMessages();
@@ -3328,6 +3342,20 @@ function setSearchBarRevealed(revealed, shouldFocus = false) {
     e.stopPropagation();
     const grp = getActiveGroup();
     if (!grp || !currentUser) return;
+
+    const shareBcBtn = e.target.closest("[data-share-broadcast]");
+    if (shareBcBtn) {
+      const bc = activeGroupBroadcasts.find(x => x.id === shareBcBtn.dataset.shareBroadcast);
+      if (!bc) return;
+      const msg =
+        `Info Broadcast Kelas (${grp.name})\n` +
+        `Mata Kuliah: ${bc.course || "Info Kelas"}\n` +
+        `Pesan: ${bc.text || ""}\n` +
+        (bc.deadline ? `Deadline: ${bc.deadline}\n` : "") +
+        `Portal: ${window.location.href}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      return;
+    }
 
     const statusBtn = e.target.closest("[data-bc-status]");
     if (statusBtn && db) {
