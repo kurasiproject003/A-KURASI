@@ -41,16 +41,38 @@ service cloud.firestore {
       match /tasks/{taskId} {
         allow read: if request.auth != null
                     && request.auth.uid in get(/databases/$(database)/documents/study_groups/$(groupId)).data.members;
-        allow create, update, delete: if request.auth != null
-                                      && get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid;
+        allow create, delete: if request.auth != null
+                              && get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid;
+        allow update: if request.auth != null && (
+          get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid ||
+          (
+            request.auth.uid in get(/databases/$(database)/documents/study_groups/$(groupId)).data.members &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberStatus', 'readBy']) &&
+            (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['memberStatus']) ||
+              request.resource.data.memberStatus.diff(resource.data.get('memberStatus', {})).affectedKeys().hasOnly([request.auth.uid])) &&
+            (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readBy']) ||
+              request.resource.data.readBy.diff(resource.data.get('readBy', {})).affectedKeys().hasOnly([request.auth.uid]))
+          )
+        );
       }
 
       // Subkoleksi Broadcast / Chat Info Kelas
       match /broadcasts/{msgId} {
         allow read: if request.auth != null
                     && request.auth.uid in get(/databases/$(database)/documents/study_groups/$(groupId)).data.members;
-        allow create, update, delete: if request.auth != null
-                                      && get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid;
+        allow create, delete: if request.auth != null
+                              && get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid;
+        allow update: if request.auth != null && (
+          get(/databases/$(database)/documents/study_groups/$(groupId)).data.adminUid == request.auth.uid ||
+          (
+            request.auth.uid in get(/databases/$(database)/documents/study_groups/$(groupId)).data.members &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberStatus', 'readBy']) &&
+            (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['memberStatus']) ||
+              request.resource.data.memberStatus.diff(resource.data.get('memberStatus', {})).affectedKeys().hasOnly([request.auth.uid])) &&
+            (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readBy']) ||
+              request.resource.data.readBy.diff(resource.data.get('readBy', {})).affectedKeys().hasOnly([request.auth.uid]))
+          )
+        );
       }
     }
   }
