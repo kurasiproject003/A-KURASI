@@ -3301,3 +3301,105 @@ body.light-mode .class-tasks-panel .class-task-item.is-new {
   border-bottom-color: rgba(2, 132, 199, 0.22) !important;
   box-shadow: none !important;
 }
+
+/* === Tombol Ikon & Logo Tanpa Kotak Pembungkus (Frameless) === */
+.ymusic-menu-btn,
+.ymusic-icon-action,
+#topQuickSearchBtn,
+#themeToggleBtn,
+.group-gear-btn,
+.group-kebab-btn,
+.task-item-kebab-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+  padding: 6px 8px !important;
+  width: auto !important;
+  min-width: 32px;
+  height: 32px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  transition: color 0.18s ease, opacity 0.18s ease, transform 0.15s ease;
+}
+
+.ymusic-menu-btn:hover,
+.ymusic-icon-action:hover,
+#topQuickSearchBtn:hover,
+#themeToggleBtn:hover,
+.group-gear-btn:hover,
+.group-kebab-btn:hover,
+.task-item-kebab-btn:hover,
+.group-kebab-wrap.open .group-gear-btn,
+.task-item-kebab-wrap.open .task-item-kebab-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #38bdf8 !important;
+  opacity: 0.9;
+}
+
+#topQuickSearchBtn.active {
+  background: transparent !important;
+  border: none !important;
+  color: #38bdf8 !important;
+}
+
+body.light-mode .ymusic-menu-btn:hover,
+body.light-mode .ymusic-icon-action:hover,
+body.light-mode #topQuickSearchBtn:hover,
+body.light-mode #themeToggleBtn:hover,
+body.light-mode #topQuickSearchBtn.active,
+body.light-mode .group-gear-btn:hover,
+body.light-mode .group-kebab-btn:hover,
+body.light-mode .task-item-kebab-btn:hover,
+body.light-mode .group-kebab-wrap.open .group-gear-btn,
+body.light-mode .task-item-kebab-wrap.open .task-item-kebab-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #0284c7 !important;
+}
+
+/* Logo No-BG: Hilangkan kotak latar putih & bingkai, sesuaikan ukuran */
+.drawer-logo-slot {
+  width: 46px !important;
+  height: 46px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drawer-logo-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.hero-unpam-badge {
+  width: 28px !important;
+  height: 28px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  object-fit: contain !important;
+}
+
+.ymusic-top-logo {
+  width: 34px !important;
+  height: 34px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  object-fit: contain !important;
+}
