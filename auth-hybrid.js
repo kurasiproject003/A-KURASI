@@ -1,5 +1,6 @@
-// Modul Autentikasi Hybrid A-KURASI: NIM / Username + Password + Koneksi Akun Google
+// Modul Autentikasi Hybrid & Pengaturan Terpadu A-KURASI
 const INTERNAL_DOMAIN = "akurasi.app";
+const WEB_THEME_STORAGE_KEY = "akurasi_web_theme_mode";
 
 function notify(msg) {
   const toast = document.getElementById("toast");
@@ -30,6 +31,43 @@ function closeModal(id) {
   const el = document.getElementById(id);
   if (el) el.classList.remove("open");
 }
+
+function closeLeftDrawer() {
+  document.getElementById("navDrawer")?.classList.remove("open");
+  document.getElementById("navDrawerBackdrop")?.classList.remove("open");
+}
+
+// --- MANAJEMEN TEMA WEB (DEFAULT BIRU VS PCB + GELAP/TERANG) ---
+function applyWebTheme(themeName, silent = false) {
+  const chosen = themeName === "blue" ? "blue" : "pcb";
+  if (chosen === "blue") {
+    document.body.classList.add("theme-blue");
+  } else {
+    document.body.classList.remove("theme-blue");
+  }
+  localStorage.setItem(WEB_THEME_STORAGE_KEY, chosen);
+
+  const blueBtn = document.getElementById("selectBlueThemeBtn");
+  const pcbBtn = document.getElementById("selectPcbThemeBtn");
+  if (blueBtn && pcbBtn) {
+    blueBtn.classList.toggle("active", chosen === "blue");
+    pcbBtn.classList.toggle("active", chosen === "pcb");
+  }
+
+  if (!silent) {
+    notify(chosen === "blue" ? "Tema Default (Biru) diaktifkan." : "Tema PCB Teknik Elektro diaktifkan.");
+  }
+}
+
+function syncDarkLightButtonText() {
+  const btn = document.getElementById("settingsToggleDarkLightBtn");
+  if (!btn) return;
+  const isLight = document.body.classList.contains("light-mode");
+  btn.textContent = isLight ? "Mode Tampilan: Terang (Ketuk untuk Gelap)" : "Mode Tampilan: Gelap (Ketuk untuk Terang)";
+}
+
+// Terapkan tema tersimpan segera saat skrip dimuat
+applyWebTheme(localStorage.getItem(WEB_THEME_STORAGE_KEY) || "pcb", true);
 
 async function resolveFirebaseModules() {
   let version = "10.12.2";
@@ -110,19 +148,72 @@ async function waitForPrimaryApp(appMod) {
     );
   }
 
-  // Buka Pengaturan Akun dari topbar / drawer
-  document.getElementById("accountSettingsBtn")?.addEventListener("click", () => {
-    refreshAccountSettingsUI();
+  // Tombol Pengaturan Terpadu di dalam Menu Slide (Hamburger) Kiri
+  document.getElementById("drawerSettingsBtn")?.addEventListener("click", () => {
+    closeLeftDrawer();
+    syncUnifiedSettingsUI();
+    openModal("unifiedSettingsModal");
+  });
+
+  document.getElementById("closeUnifiedSettingsModalBtn")?.addEventListener("click", () => {
+    closeModal("unifiedSettingsModal");
+  });
+
+  // Aksi di dalam Modal Pengaturan Terpadu:
+  // 1. Bagian Akun
+  document.getElementById("settingsOpenAccountBtn")?.addEventListener("click", async () => {
+    closeModal("unifiedSettingsModal");
+    await refreshAccountSettingsUI();
     openModal("accountSettingsModal");
   });
 
-  document.getElementById("drawerAccountBtn")?.addEventListener("click", () => {
-    if (!auth.currentUser) {
-      openModal("hybridAuthModal");
+  document.getElementById("settingsOpenLoginBtn")?.addEventListener("click", () => {
+    closeModal("unifiedSettingsModal");
+    openModal("hybridAuthModal");
+  });
+
+  // 2. Bagian Tema (Default Biru & PCB + Gelap/Terang)
+  document.getElementById("selectBlueThemeBtn")?.addEventListener("click", () => applyWebTheme("blue"));
+  document.getElementById("selectPcbThemeBtn")?.addEventListener("click", () => applyWebTheme("pcb"));
+
+  document.getElementById("settingsToggleDarkLightBtn")?.addEventListener("click", () => {
+    const legacyBtn = document.getElementById("themeToggleBtn") || document.getElementById("drawerThemeBtn");
+    if (legacyBtn) {
+      legacyBtn.click();
     } else {
-      refreshAccountSettingsUI();
-      openModal("accountSettingsModal");
+      document.body.classList.toggle("light-mode");
     }
+    setTimeout(syncDarkLightButtonText, 40);
+  });
+
+  // 3. Bagian Pengaturan Lainnya
+  document.getElementById("settingsManageGroupBtn")?.addEventListener("click", () => {
+    closeModal("unifiedSettingsModal");
+    const groupBtn = document.getElementById("openGroupModalBtn") || document.getElementById("drawerGroupManageBtn");
+    if (groupBtn) {
+      groupBtn.click();
+    } else {
+      openModal("groupManageModal");
+    }
+  });
+
+  document.getElementById("settingsRespondentBtn")?.addEventListener("click", () => {
+    closeModal("unifiedSettingsModal");
+    const respBtn = document.getElementById("openModalBtn") || document.getElementById("drawerRespondentBtn");
+    if (respBtn) {
+      respBtn.click();
+    } else {
+      openModal("feedbackModal");
+    }
+  });
+
+  document.getElementById("settingsResetFilterBtn")?.addEventListener("click", () => {
+    closeModal("unifiedSettingsModal");
+    document.getElementById("resetFilterBtn")?.click();
+    if (typeof window.switchPortalSingleView === "function") {
+      window.switchPortalSingleView("beranda");
+    }
+    notify("Tampilan dikembalikan ke Beranda.");
   });
 
   document.getElementById("closeHybridAuthModalBtn")?.addEventListener("click", () => closeModal("hybridAuthModal"));
@@ -139,7 +230,7 @@ async function waitForPrimaryApp(appMod) {
     });
   });
 
-  // 1. REGISTRASI AKUN BARU (NIM + USERNAME + PASSWORD)
+  // REGISTRASI AKUN BARU (NIM + USERNAME + PASSWORD)
   document.getElementById("hybridRegisterForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const fullName = document.getElementById("regFullNameInput").value.trim();
@@ -188,7 +279,7 @@ async function waitForPrimaryApp(appMod) {
       ]);
 
       closeModal("hybridAuthModal");
-      notify("Akun berhasil dibuat! Anda bisa menghubungkan Google di Pengaturan Akun.");
+      notify("Akun berhasil dibuat! Hubungkan Google lewat Menu Hamburger > Pengaturan.");
     } catch (err) {
       notify(err.message || "Gagal membuat akun.");
     } finally {
@@ -197,7 +288,7 @@ async function waitForPrimaryApp(appMod) {
     }
   });
 
-  // 2. LOGIN MANUAL MENGGUNAKAN NIM ATAU USERNAME + PASSWORD
+  // LOGIN MANUAL MENGGUNAKAN NIM ATAU USERNAME + PASSWORD
   document.getElementById("hybridLoginForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const identifier = document.getElementById("loginIdentifierInput").value.trim().toLowerCase();
@@ -233,7 +324,7 @@ async function waitForPrimaryApp(appMod) {
     }
   });
 
-  // 3. MASUK / DAFTAR VIA GOOGLE (OTOMATIS CEK KELENGKAPAN NIM & PASSWORD)
+  // MASUK / DAFTAR VIA GOOGLE
   document.getElementById("hybridGoogleSignInBtn")?.addEventListener("click", async () => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
@@ -272,7 +363,7 @@ async function waitForPrimaryApp(appMod) {
     }
   });
 
-  // 4. HUBUNGKAN AKUN GOOGLE KE AKUN NIM/USERNAME YANG SEDANG AKTIF
+  // HUBUNGKAN AKUN GOOGLE
   document.getElementById("linkGoogleAccountBtn")?.addEventListener("click", async () => {
     const user = auth.currentUser;
     if (!user) return;
@@ -302,7 +393,7 @@ async function waitForPrimaryApp(appMod) {
     }
   });
 
-  // 5. PUTUSKAN TAUTAN GOOGLE (HANYA JIKA SUDAH PUNYA PASSWORD CADANGAN)
+  // PUTUSKAN TAUTAN GOOGLE
   document.getElementById("unlinkGoogleAccountBtn")?.addEventListener("click", async () => {
     const user = auth.currentUser;
     if (!user) return;
@@ -330,7 +421,7 @@ async function waitForPrimaryApp(appMod) {
     }
   });
 
-  // 6. SIMPAN IDENTITAS NIM, USERNAME & PASSWORD CADANGAN
+  // SIMPAN IDENTITAS NIM, USERNAME & PASSWORD CADANGAN
   document.getElementById("completeProfileIdentityForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const user = auth.currentUser;
@@ -453,18 +544,35 @@ async function waitForPrimaryApp(appMod) {
     document.getElementById("setUsernameInput").value = data.username || "";
   }
 
-  onAuthStateChanged(auth, async (user) => {
-    const settingsBtn = document.getElementById("accountSettingsBtn");
-    const subLabel = document.getElementById("userSubLabel");
+  function syncUnifiedSettingsUI() {
+    const user = auth.currentUser;
+    const brief = document.getElementById("settingsAccountBrief");
+    const openAccBtn = document.getElementById("settingsOpenAccountBtn");
+    const openLoginBtn = document.getElementById("settingsOpenLoginBtn");
+
     if (user) {
-      if (settingsBtn) settingsBtn.style.display = "inline-flex";
+      if (brief) brief.textContent = `Masuk sebagai: ${user.displayName || user.email || "Mahasiswa"}`;
+      if (openAccBtn) openAccBtn.style.display = "inline-flex";
+      if (openLoginBtn) openLoginBtn.style.display = "none";
+    } else {
+      if (brief) brief.textContent = "Status: Mode Tamu (Belum masuk akun)";
+      if (openAccBtn) openAccBtn.style.display = "none";
+      if (openLoginBtn) openLoginBtn.style.display = "inline-flex";
+    }
+
+    applyWebTheme(localStorage.getItem(WEB_THEME_STORAGE_KEY) || "pcb", true);
+    syncDarkLightButtonText();
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    const subLabel = document.getElementById("userSubLabel");
+    syncUnifiedSettingsUI();
+    if (user) {
       const snap = await getDoc(doc(db, "users", user.uid)).catch(() => null);
       if (snap && snap.exists() && subLabel) {
         const d = snap.data();
         subLabel.textContent = `@${d.username || "mahasiswa"} • ${d.isGoogleLinked ? "Google Terhubung" : "Akun Lokal"}`;
       }
-    } else {
-      if (settingsBtn) settingsBtn.style.display = "none";
     }
   });
 })();

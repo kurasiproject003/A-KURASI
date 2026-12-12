@@ -8,17 +8,50 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="group-tugas.css" />
   <style>
-    /* 1. Hilangkan seluruh ikon (SVG / i) di dalam tombol agar seragam berbasis teks */
-    button svg,
-    button i,
+    /* 1. Hilangkan ikon SVG / i di dalam tombol (kecuali ikon hamburger menu kiri) */
+    button:not(.ymusic-menu-btn) svg,
+    button:not(.ymusic-menu-btn) i,
     .btn svg,
     .btn i {
       display: none !important;
     }
 
-    /* Penyesuaian dimensi tombol eks-ikon agar label teks tampil proporsional */
+    /* Tombol Hamburger Menu di Topbar */
+    .ymusic-menu-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      padding: 6px !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 8px !important;
+      cursor: pointer;
+    }
+
+    .hamburger-icon {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 20px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .hamburger-icon span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background-color: currentColor;
+      border-radius: 2px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    /* Penyesuaian dimensi tombol eks-ikon berbasis teks */
     .drawer-close-btn,
-    .ymusic-menu-btn,
     .clear-btn,
     .pvb-close-btn,
     .close-modal,
@@ -42,7 +75,81 @@
       border-radius: 999px !important;
     }
 
-    /* 2. Gaya UI Modal Akun Hybrid (NIM/Username + Password + Google Link) */
+    /* 2. Tema Web Default (Biru) — Menggantikan pola sirkuit PCB saat dipilih */
+    body.theme-blue {
+      --bg: #0b1120;
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --panel-bg: #111827;
+      --text: #f1f5f9;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #38bdf8;
+      --primary: #2563eb;
+      --pcb-green: #3b82f6;
+      --pcb-cyan: #38bdf8;
+      --border: rgba(59, 130, 246, 0.28);
+      --border-color: rgba(59, 130, 246, 0.28);
+      background-color: #0b1120 !important;
+      background-image: radial-gradient(circle at top right, rgba(37, 99, 235, 0.16), transparent 55%) !important;
+    }
+
+    body.theme-blue.light-mode {
+      --bg: #f0f5ff;
+      --bg-main: #f0f5ff;
+      --bg-card: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #e0ebff;
+      --panel-bg: #ffffff;
+      --text: #0f172a;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #1d4ed8;
+      --accent-2: #0284c7;
+      --primary: #1d4ed8;
+      --pcb-green: #1d4ed8;
+      --pcb-cyan: #0284c7;
+      --border: rgba(37, 99, 235, 0.22);
+      --border-color: rgba(37, 99, 235, 0.22);
+      background-color: #f0f5ff !important;
+      background-image: linear-gradient(180deg, #e6eeff 0%, #f8faff 100%) !important;
+    }
+
+    body.theme-blue .ymusic-topbar,
+    body.theme-blue .auth-bar,
+    body.theme-blue .nav-drawer,
+    body.theme-blue .bottom-taskbar,
+    body.theme-blue .weekly-card,
+    body.theme-blue .group-panel-card,
+    body.theme-blue .class-tasks-panel,
+    body.theme-blue .qa-card,
+    body.theme-blue .watch-history-section,
+    body.theme-blue .guide-card,
+    body.theme-blue .media-showcase-card,
+    body.theme-blue .credit-banner,
+    body.theme-blue .card,
+    body.theme-blue .modal,
+    body.theme-blue .persistent-video-bar {
+      background-image: none !important;
+      background-color: var(--surface) !important;
+      border-color: var(--border) !important;
+    }
+
+    body.theme-blue .hero-cta-btn,
+    body.theme-blue .test-btn,
+    body.theme-blue .btn-google,
+    body.theme-blue .taskbar-btn.active,
+    body.theme-blue .drawer-nav-item.active,
+    body.theme-blue .course-cat-pill.active,
+    body.theme-blue .ymusic-subtab.active {
+      background-color: var(--primary) !important;
+      color: #ffffff !important;
+    }
+
+    /* 3. Gaya UI Modal Akun Hybrid & Modal Pengaturan Terpadu */
     .auth-divider {
       display: flex;
       align-items: center;
@@ -68,7 +175,7 @@
       padding: 12px;
       border-radius: 10px;
       border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
-      background: rgba(15, 23, 42, 0.25);
+      background: rgba(15, 23, 42, 0.22);
       margin-bottom: 12px;
       font-size: 13px;
       line-height: 1.5;
@@ -89,13 +196,52 @@
       background: rgba(245, 158, 11, 0.18);
       color: #fbbf24;
     }
+    .settings-group-box {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+      margin-bottom: 12px;
+    }
+    .settings-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted, #94a3b8);
+      margin-bottom: 8px;
+    }
+    .theme-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .theme-choice-btn {
+      padding: 10px 10px !important;
+      border-radius: 8px !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      text-align: center;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.3)) !important;
+      opacity: 0.78;
+    }
+    .theme-choice-btn.active {
+      opacity: 1;
+      border-color: var(--accent, #38bdf8) !important;
+      box-shadow: 0 0 0 1px var(--accent, #38bdf8);
+    }
+    .settings-stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
   <div id="singleViewLoader" class="single-view-loader"></div>
   <div id="toast" class="toast"></div>
 
-  <!-- Drawer Samping -->
+  <!-- Drawer Samping (Menu Hamburger Kiri) -->
   <div id="navDrawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
   <aside id="navDrawer" class="nav-drawer" aria-label="Menu Navigasi">
     <div class="drawer-head">
@@ -127,11 +273,15 @@
     </nav>
 
     <div class="drawer-extra-actions">
-      <button type="button" id="drawerAccountBtn" class="drawer-action-btn">Akun &amp; Koneksi Google</button>
       <button type="button" id="drawerAddVideoBtn" class="drawer-action-btn">Tambah Rekomendasi Video</button>
-      <button type="button" id="drawerGroupManageBtn" class="drawer-action-btn">Kelola Grup Kelas</button>
-      <button type="button" id="drawerRespondentBtn" class="drawer-action-btn">Uji Responden</button>
-      <button type="button" id="drawerThemeBtn" class="drawer-action-btn">Ganti Tema (Gelap / Terang)</button>
+      <!-- Tombol Pengaturan Terpadu di dalam Menu Slide Kiri -->
+      <button type="button" id="drawerSettingsBtn" class="drawer-action-btn">Pengaturan</button>
+
+      <!-- Elemen kompatibilitas tersembunyi untuk handler bawaan app.js -->
+      <button type="button" id="drawerAccountBtn" style="display:none;" aria-hidden="true"></button>
+      <button type="button" id="drawerGroupManageBtn" style="display:none;" aria-hidden="true"></button>
+      <button type="button" id="drawerRespondentBtn" style="display:none;" aria-hidden="true"></button>
+      <button type="button" id="drawerThemeBtn" style="display:none;" aria-hidden="true"></button>
     </div>
   </aside>
 
@@ -140,7 +290,13 @@
     <header class="ymusic-topbar">
       <div class="ymusic-top-row">
         <div class="ymusic-left-brand">
-          <button type="button" id="openDrawerBtn" class="ymusic-menu-btn" title="Buka Menu">Menu</button>
+          <button type="button" id="openDrawerBtn" class="ymusic-menu-btn" title="Buka Menu" aria-label="Buka Menu Navigasi">
+            <span class="hamburger-icon" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          </button>
           <div class="ymusic-title-stack">
             <span class="ymusic-app-name">A KURASI</span>
             <span id="ymusicActivePageTitle" class="ymusic-page-pill">Beranda</span>
@@ -148,7 +304,8 @@
         </div>
         <div class="ymusic-top-actions">
           <button type="button" id="topQuickSearchBtn" class="ymusic-icon-action" title="Cari Topik">Cari</button>
-          <button type="button" id="themeToggleBtn" class="ymusic-icon-action" title="Ganti Tema">Tema</button>
+          <!-- Disembunyikan karena dipindah ke dalam Pengaturan di Menu Slide Kiri -->
+          <button type="button" id="themeToggleBtn" style="display:none;" aria-hidden="true"></button>
         </div>
       </div>
     </header>
@@ -164,7 +321,7 @@
       </div>
       <div class="auth-actions">
         <button type="button" id="googleLoginBtn" class="btn-google">Masuk / Daftar</button>
-        <button type="button" id="accountSettingsBtn" class="mini-action" style="display:none;">Pengaturan Akun</button>
+        <button type="button" id="accountSettingsBtn" style="display:none;" aria-hidden="true"></button>
         <button type="button" id="googleLogoutBtn" class="btn-logout" style="display:none;">Keluar</button>
         <button type="button" id="openAddVideoBtn" class="btn-add-video">Tambah Video</button>
       </div>
@@ -302,7 +459,7 @@
           <div class="guide-card">
             <h3>Panduan Navigasi &amp; Bantuan Belajar</h3>
             <p class="muted-helper">
-              1. Gunakan <b>Sidebar</b> untuk membuka <b>Riwayat Tontonan</b>, tambah video rekomendasi, atau kelola grup kelas.<br />
+              1. Gunakan <b>Menu Hamburger (Kiri Atas)</b> untuk membuka <b>Riwayat Tontonan</b>, tambah video rekomendasi, atau menu <b>Pengaturan</b>.<br />
               2. Gunakan <b>Taskbar Bawah</b> untuk berpindah antar <b>Beranda</b>, <b>Jadwal</b>, <b>Topik</b>, <b>Grup</b>, dan <b>Tanya AI</b>.
             </p>
             <div class="guide-actions">
@@ -573,6 +730,47 @@
       </div>
     </div>
     <div id="pvbVideoSlot" class="pvb-video-slot"></div>
+  </div>
+
+  <!-- Modal Pengaturan Terpadu (Akun + Tema Biru/PCB + Pengaturan Lainnya) -->
+  <div id="unifiedSettingsModal" class="modal-backdrop">
+    <div class="modal" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">Pengaturan Portal</h3>
+        <button type="button" id="closeUnifiedSettingsModalBtn" class="mini-action">Tutup</button>
+      </div>
+      <p>Kelola akun mahasiswa, tampilan tema web, serta fitur portal lainnya dalam satu tempat.</p>
+
+      <!-- 1. Pengaturan Akun -->
+      <div class="settings-group-box">
+        <div class="settings-group-title">1. Akun &amp; Koneksi Google</div>
+        <div id="settingsAccountBrief" style="font-size:13px; margin-bottom:8px;">Status: Mode Tamu</div>
+        <div class="settings-stack-list">
+          <button type="button" id="settingsOpenAccountBtn" class="test-btn auth-full-btn">Pengaturan Akun &amp; Koneksi Google</button>
+          <button type="button" id="settingsOpenLoginBtn" class="test-btn auth-full-btn" style="display:none;">Masuk / Daftar Akun</button>
+        </div>
+      </div>
+
+      <!-- 2. Pengaturan Tema Web (Default Biru & PCB) -->
+      <div class="settings-group-box">
+        <div class="settings-group-title">2. Tema Tampilan Web</div>
+        <div class="theme-choice-grid">
+          <button type="button" id="selectBlueThemeBtn" class="mini-action theme-choice-btn" data-web-theme="blue">Default (Biru)</button>
+          <button type="button" id="selectPcbThemeBtn" class="mini-action theme-choice-btn active" data-web-theme="pcb">Tema PCB</button>
+        </div>
+        <button type="button" id="settingsToggleDarkLightBtn" class="mini-action auth-full-btn">Mode Tampilan: Gelap / Terang</button>
+      </div>
+
+      <!-- 3. Pengaturan Lainnya -->
+      <div class="settings-group-box" style="margin-bottom:0;">
+        <div class="settings-group-title">3. Pengaturan Lainnya</div>
+        <div class="settings-stack-list">
+          <button type="button" id="settingsManageGroupBtn" class="mini-action auth-full-btn">Kelola Grup Kelas</button>
+          <button type="button" id="settingsRespondentBtn" class="mini-action auth-full-btn">Uji Responden Portal</button>
+          <button type="button" id="settingsResetFilterBtn" class="mini-action auth-full-btn">Reset Filter &amp; Tampilan Beranda</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Modal Masuk & Daftar Akun Hybrid (NIM / Username + Password + Google) -->
